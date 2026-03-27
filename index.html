@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VIRGO — Luxury Clothing</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Jost:wght@100;200;300;400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#f5efe6;--bg-alt:#ede4d8;--bg-deep:#e0d4c3;--surface:#faf6f0;
+      --brown:#5c3d2e;--brown-light:#7a5545;--brown-muted:#a07860;--brown-soft:rgba(92,61,46,0.12);
+      --beige:#c8a882;--beige-light:#ddc4a0;--beige-pale:#f0e8dc;
+      --text:#2a1f18;--text-mid:#6b5548;--text-soft:#9e8878;
+      --border:#d4c4b0;--border-light:#e8ddd0;
+      --font-serif:'Cormorant Garamond',serif;
+      --font-display:'DM Serif Display',serif;
+      --font-sans:'Jost',sans-serif;
+    }
+    html{scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--text);font-family:var(--font-sans);overflow-x:hidden}
+    ::-webkit-scrollbar{width:3px}
+    ::-webkit-scrollbar-track{background:var(--bg-deep)}
+    ::-webkit-scrollbar-thumb{background:var(--brown)}
+
+    /* ── LOADER ── */
+    .loader{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:9990;transition:opacity .8s ease,visibility .8s ease}
+    .loader.hidden{opacity:0;visibility:hidden;pointer-events:none}
+    .loader-text{font-family:var(--font-serif);font-size:clamp(3rem,8vw,7rem);font-weight:300;letter-spacing:.4em;color:var(--text);overflow:hidden}
+    .loader-text span{display:inline-block;transform:translateY(100%);animation:slideUp .9s cubic-bezier(.16,1,.3,1) forwards}
+    .loader-sub{font-family:var(--font-sans);font-size:.55rem;font-weight:300;letter-spacing:.6em;color:var(--brown);margin-top:1.5rem;opacity:0;animation:fadeUp .5s ease forwards 1.2s;text-transform:uppercase}
+    .loader-line{position:absolute;bottom:0;left:0;height:2px;background:linear-gradient(to right,transparent,var(--brown),transparent);width:0;animation:expandLine 1.5s ease forwards .5s}
+    @keyframes slideUp{to{transform:translateY(0)}}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes expandLine{to{width:100%}}
+
+    /* ── NAV ── */
+    nav{position:fixed;top:0;left:0;right:0;z-index:200;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:2rem 4rem;transition:background .5s,padding .4s}
+    nav.scrolled{background:rgba(245,239,230,.96);backdrop-filter:blur(20px);padding:1.2rem 4rem;border-bottom:1px solid var(--border)}
+    .nav-logo{font-family:var(--font-serif);font-size:1.8rem;font-weight:300;letter-spacing:.5em;color:var(--text);text-decoration:none;grid-column:1;justify-self:start}
+    .nav-logo span{color:var(--brown)}
+    .nav-links{display:flex;gap:3rem;list-style:none;grid-column:2;justify-self:center}
+    .nav-links a{font-family:var(--font-sans);font-size:.7rem;font-weight:300;letter-spacing:.25em;text-transform:uppercase;color:var(--text-mid);text-decoration:none;position:relative;transition:color .3s;cursor:pointer}
+    .nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:var(--brown);transition:width .4s}
+    .nav-links a:hover{color:var(--text)}
+    .nav-links a:hover::after{width:100%}
+    .nav-right{display:flex;gap:1.2rem;align-items:center;grid-column:3;justify-self:end}
+    .nav-icon{display:flex;align-items:center;justify-content:center;width:36px;height:36px;color:var(--text-mid);cursor:pointer;transition:color .3s;position:relative;border-radius:50%}
+    .nav-icon svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:stroke .3s}
+    .nav-icon:hover{color:var(--brown)}
+    .cart-badge{position:absolute;top:2px;right:2px;background:var(--brown);color:var(--bg);font-size:.42rem;font-weight:400;width:14px;height:14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-sans)}
+
+    /* ── PAGES ── */
+    .page{display:none;min-height:100vh}
+    .page.active{display:block}
+
+    /* ── HERO ── */
+    .hero{position:relative;height:100vh;display:flex;align-items:flex-end;overflow:hidden}
+    .hero-bg{position:absolute;inset:0;background:linear-gradient(135deg,#ede4d8 0%,#e4d8c8 50%,#ede8de 100%)}
+    .hero-fabric{position:absolute;inset:0;opacity:.07;background-image:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(92,61,46,.4) 2px,rgba(92,61,46,.4) 3px),repeating-linear-gradient(90deg,transparent,transparent 20px,rgba(92,61,46,.1) 20px,rgba(92,61,46,.1) 21px)}
+    .hero-canvas{position:absolute;inset:0;z-index:1}
+    .hero-image-frame{position:absolute;right:8%;top:50%;transform:translateY(-50%);width:38vw;height:75vh;z-index:2}
+    .hero-image-inner{width:100%;height:100%;position:relative;overflow:hidden}
+    .hero-image-inner::before{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(237,228,216,.1) 0%,transparent 40%,rgba(237,228,216,.4) 100%);z-index:1}
+    .hero-placeholder{width:100%;height:100%;background:linear-gradient(160deg,#ddd0c0 0%,#cfc0ac 40%,#d8ccbc 100%);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+    .hero-placeholder::before{content:'';position:absolute;inset:-50%;background:conic-gradient(from 0deg,transparent 0deg,rgba(92,61,46,.04) 45deg,transparent 90deg,rgba(92,61,46,.04) 135deg,transparent 180deg);animation:rotateSlow 20s linear infinite}
+    .hero-placeholder-text{font-family:var(--font-serif);font-size:1rem;font-style:italic;color:rgba(92,61,46,.35);letter-spacing:.3em;z-index:1}
+    .three-preview-hero{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);width:85%;height:70%;z-index:2}
+    @keyframes rotateSlow{to{transform:rotate(360deg)}}
+    .hero-corner{position:absolute;width:40px;height:40px;border-color:var(--brown);border-style:solid;opacity:.4}
+    .hero-corner.tl{top:0;left:0;border-width:1px 0 0 1px}
+    .hero-corner.tr{top:0;right:0;border-width:1px 1px 0 0}
+    .hero-corner.bl{bottom:0;left:0;border-width:0 0 1px 1px}
+    .hero-corner.br{bottom:0;right:0;border-width:0 1px 1px 0}
+    .hero-content{position:relative;z-index:3;padding:0 5rem 8rem;max-width:60%}
+    .hero-label{font-family:var(--font-sans);font-size:.65rem;font-weight:300;letter-spacing:.4em;text-transform:uppercase;color:var(--brown);margin-bottom:1.5rem;opacity:0;animation:fadeUp 1s ease forwards 1.5s}
+    .hero-title{font-family:var(--font-display);font-size:clamp(4rem,9vw,9rem);font-weight:400;line-height:.95;color:var(--text);margin-bottom:2rem;opacity:0;animation:fadeUp 1.2s ease forwards 1.7s}
+    .hero-title em{font-style:italic;color:var(--brown-light)}
+    .hero-sub{font-family:var(--font-sans);font-size:.75rem;font-weight:300;letter-spacing:.12em;line-height:1.9;color:var(--text-mid);max-width:340px;margin-bottom:3rem;opacity:0;animation:fadeUp 1s ease forwards 2s}
+    .hero-cta{display:flex;gap:2rem;align-items:center;opacity:0;animation:fadeUp 1s ease forwards 2.2s}
+    .btn-primary{font-family:var(--font-sans);font-size:.65rem;font-weight:300;letter-spacing:.3em;text-transform:uppercase;background:var(--brown);color:var(--bg);padding:1.1rem 2.8rem;border:none;cursor:pointer;transition:background .3s,transform .3s}
+    .btn-primary:hover{background:var(--brown-light);transform:translateY(-2px)}
+    .btn-ghost{font-family:var(--font-sans);font-size:.65rem;font-weight:300;letter-spacing:.3em;text-transform:uppercase;background:none;color:var(--text-mid);border:1px solid var(--border);padding:1.1rem 2.8rem;cursor:pointer;transition:border-color .3s,color .3s}
+    .btn-ghost:hover{border-color:var(--brown);color:var(--brown)}
+    .hero-scroll-indicator{position:absolute;bottom:3rem;left:50%;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:.5rem;opacity:0;animation:fadeUp 1s ease forwards 2.5s}
+    .hero-scroll-indicator span{font-family:var(--font-sans);font-size:.55rem;font-weight:300;letter-spacing:.3em;text-transform:uppercase;color:var(--text-soft)}
+    .scroll-line{width:1px;height:50px;background:linear-gradient(to bottom,var(--brown),transparent);animation:scrollPulse 2s ease infinite}
+    @keyframes scrollPulse{0%,100%{opacity:.4;transform:scaleY(1)}50%{opacity:1;transform:scaleY(.7)}}
+
+    /* ── MARQUEE ── */
+    .marquee-section{background:var(--brown);overflow:hidden;padding:1rem 0}
+    .marquee-track{display:flex;gap:4rem;width:max-content;animation:marqueeScroll 30s linear infinite}
+    .marquee-item{font-family:var(--font-serif);font-size:.75rem;font-style:italic;letter-spacing:.3em;color:rgba(245,239,230,.75);white-space:nowrap;display:flex;align-items:center;gap:2rem}
+    .marquee-item::after{content:'✦';color:rgba(245,239,230,.4);font-style:normal;font-size:.5rem}
+    @keyframes marqueeScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+    /* ── SECTIONS SHARED ── */
+    .section-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:4rem}
+    .section-label{font-family:var(--font-sans);font-size:.6rem;font-weight:300;letter-spacing:.5em;text-transform:uppercase;color:var(--brown);margin-bottom:.8rem}
+    .section-title{font-family:var(--font-display);font-size:clamp(2.5rem,5vw,4.5rem);font-weight:400;color:var(--text);line-height:1.1}
+    .section-title em{font-style:italic;color:var(--brown-light)}
+    .section-link{font-family:var(--font-sans);font-size:.65rem;font-weight:300;letter-spacing:.25em;text-transform:uppercase;color:var(--text-soft);text-decoration:none;border-bottom:1px solid var(--border);padding-bottom:4px;cursor:pointer;transition:color .3s,border-color .3s}
+    .section-link:hover{color:var(--brown);border-color:var(--brown)}
+
+    /* ── COLLECTION ── */
+    .collection{padding:8rem 5rem;background:var(--bg-alt)}
+    .collection-grid{display:grid;grid-template-columns:1.3fr .9fr .9fr;grid-template-rows:auto auto;gap:2px}
+    .collection-item{position:relative;overflow:hidden;cursor:pointer}
+    .collection-item:first-child{grid-row:1/3}
+    .item-visual{width:100%;padding-bottom:130%;position:relative;overflow:hidden}
+    .collection-item:first-child .item-visual{padding-bottom:0;height:100%;min-height:600px}
+    .item-bg{position:absolute;inset:0;transition:transform .7s cubic-bezier(.16,1,.3,1)}
+    .collection-item:hover .item-bg{transform:scale(1.05)}
+    .item-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(26,18,16,.82) 0%,transparent 55%);z-index:1;transition:background .4s}
+    .collection-item:hover .item-overlay{background:linear-gradient(to top,rgba(26,18,16,.9) 0%,rgba(26,18,16,.18) 60%)}
+    .item-info{position:absolute;bottom:0;left:0;right:0;z-index:2;padding:2rem}
+    .item-category{font-family:var(--font-sans);font-size:.55rem;font-weight:300;letter-spacing:.35em;text-transform:uppercase;color:var(--beige-light);margin-bottom:.5rem}
+    .item-name{font-family:var(--font-display);font-size:1.5rem;color:#f5efe6;line-height:1.2}
+    .item-price{font-family:var(--font-sans);font-size:.7rem;font-weight:300;color:rgba(245,239,230,.65);margin-top:.5rem;transform:translateY(10px);opacity:0;transition:all .4s ease .1s}
+    .collection-item:hover .item-price{transform:translateY(0);opacity:1}
+    .item-add{position:absolute;top:1.5rem;right:1.5rem;z-index:3;width:36px;height:36px;background:rgba(92,61,46,.2);border:1px solid rgba(92,61,46,.5);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:var(--beige-light);opacity:0;transform:scale(0) rotate(-45deg);transition:all .4s cubic-bezier(.16,1,.3,1);cursor:pointer}
+    .collection-item:hover .item-add{opacity:1;transform:scale(1) rotate(0deg)}
+    .item-add:hover{background:var(--brown)!important;color:#fff}
+    /* 3D preview badge */
+    .item-3d-badge{position:absolute;top:1.5rem;left:1.5rem;z-index:3;font-family:var(--font-sans);font-size:.45rem;font-weight:300;letter-spacing:.2em;text-transform:uppercase;color:var(--beige-light);background:rgba(92,61,46,.3);border:1px solid rgba(200,168,130,.3);padding:.3rem .6rem;opacity:0;transform:translateY(-5px);transition:all .3s}
+    .collection-item:hover .item-3d-badge{opacity:1;transform:translateY(0)}
+
+    .fabric-1{background:linear-gradient(160deg,#ddd0c0 0%,#c8b8a0 50%,#bca890 100%)}
+    .fabric-2{background:linear-gradient(160deg,#4a2e20 0%,#6b4030 50%,#3a2018 100%)}
+    .fabric-3{background:linear-gradient(160deg,#c8c0b0 0%,#b8ae9e 100%)}
+    .fabric-4{background:linear-gradient(160deg,#d8cec0 0%,#c8beb0 100%)}
+    .fabric-5{background:linear-gradient(160deg,#2a1a14 0%,#5a3828 100%)}
+    .fabric-texture{position:absolute;inset:0;opacity:.12;background-image:repeating-linear-gradient(45deg,transparent,transparent 3px,rgba(0,0,0,.06) 3px,rgba(0,0,0,.06) 4px)}
+    .cloth-fold{position:absolute;inset:0;opacity:.1;background:radial-gradient(ellipse at 30% 40%,rgba(255,255,255,.5) 0%,transparent 50%),radial-gradient(ellipse at 70% 70%,rgba(0,0,0,.2) 0%,transparent 40%)}
+
+    /* ── 3D MODAL ── */
+    .modal-overlay{position:fixed;inset:0;background:rgba(42,31,24,.7);backdrop-filter:blur(8px);z-index:500;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:all .4s}
+    .modal-overlay.open{opacity:1;visibility:visible}
+    .modal-box{background:var(--surface);width:90vw;max-width:960px;height:80vh;display:grid;grid-template-columns:1fr 1fr;position:relative;transform:translateY(30px);transition:transform .4s}
+    .modal-overlay.open .modal-box{transform:translateY(0)}
+    .modal-close{position:absolute;top:1.5rem;right:1.5rem;z-index:10;background:none;border:none;font-family:var(--font-sans);font-size:.6rem;font-weight:300;letter-spacing:.2em;text-transform:uppercase;color:var(--text-mid);cursor:pointer;display:flex;align-items:center;gap:.5rem;transition:color .3s}
+    .modal-close:hover{color:var(--brown)}
+    .modal-3d{position:relative;overflow:hidden;background:var(--bg-deep)}
+    .modal-3d canvas{width:100%!important;height:100%!important}
+    .modal-3d-label{position:absolute;bottom:1rem;left:1rem;font-family:var(--font-sans);font-size:.5rem;font-weight:300;letter-spacing:.2em;text-transform:uppercase;color:var(--text-soft)}
+    .modal-info{padding:4rem 3rem;display:flex;flex-direction:column;justify-content:center;overflow-y:auto}
+    .modal-category{font-family:var(--font-sans);font-size:.55rem;font-weight:300;letter-spacing:.4em;text-transform:uppercase;color:var(--brown);margin-bottom:1rem}
+    .modal-name{font-family:var(--font-display);font-size:2.5rem;color:var(--text);line-height:1.1;margin-bottom:.5rem}
+    .modal-price{font-family:var(--font-display);font-size:1.5rem;color:var(--brown);margin-bottom:2rem}
+    .modal-desc{font-family:var(--font-sans);font-size:.72rem;font-weight:300;letter-spacing:.06em;line-height:2;color:var(--text-mid);margin-bottom:2rem}
+    .modal-options{margin-bottom:2rem}
+    .modal-opt-label{font-family:var(--font-sans);font-size:.55rem;font-weight:300;letter-spacing:.3em;text-transform:uppercase;color:var(--text-soft);margin-bottom:.8rem}
+    .size-grid{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.5rem}
+    .size-btn{font-family:var(--font-sans);font-size:.6rem;font-weight:300;letter-spacing:.1em;padding:.5rem .9rem;border:1px solid var(--border);background:none;cursor:pointer;color:var(--text-mid);transition:all .2s}
+    .size-btn:hover,.size-btn.active{border-color:var(--brown);background:var(--brown);color:var(--bg)}
+    .color-grid{display:flex;gap:.7rem;margin-bottom:1.5rem}
+    .color-swatch{width:24px;height:24px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:border-color .2s}
+    .color-swatch.active{border-color:var(--brown)}
+    .modal-details{display:flex;flex-direction:column;gap:.6rem;margin-bottom:2rem;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .modal-detail-row{display:flex;justify-content:space-between;font-family:var(--font-sans);font-size:.62rem;font-weight:300;letter-spacing:.1em}
+    .modal-detail-key{color:var(--text-soft)}
+    .modal-detail-val{color:var(--text)}
+    .modal-actions{display:flex;gap:1rem}
+    .btn-add-cart{flex:1;font-family:var(--font-sans);font-size:.65rem;font-weight:300;letter-spacing:.3em;text-transform:uppercase;background:var(--brown);color:var(--bg);padding:1rem 2rem;border:none;cursor:pointer;transition:background .3s;display:flex;align-items:center;justify-content:center;gap:.5rem}
+    .btn-add-cart:hover{background:var(--brown-light)}
+    .btn-wishlist{font-family:var(--font-sans);font-size:.65rem;font-weight:300;letter-spacing:.3em;text-transform:uppercase;background:none;color:var(--text-mid);border:1px solid var(--border);padding:1rem;cursor:pointer;transition:all .3s}
+    .btn-wishlist:hover{border-color:var(--brown);color:var(--brown)}
+    .add-success{font-family:var(--font-sans);font-size:.6rem;font-weight:300;letter-spacing:.2em;color:#4a7c59;text-transform:uppercase;text-align:center;margin-top:.8rem;opacity:0;transition:opacity .3s}
+    .add-success.show{opacity:1}
+
+    /* ── PHILOSOPHY ── */
+    .philosophy{padding:10rem 5rem;display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center;background:var(--bg);position:relative;overflow:hidden}
+    .philosophy::before{content:'V';position:absolute;font-family:var(--font-serif);font-size:40vw;font-weight:300;color:rgba(92,61,46,.03);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
+    .philosophy-visual{position:relative;height:600px}
+    .philosophy-img-main{position:absolute;left:0;top:0;width:70%;height:80%;overflow:hidden}
+    .philosophy-img-accent{position:absolute;right:0;bottom:0;width:55%;height:55%;overflow:hidden;border:1px solid rgba(92,61,46,.25)}
+    .philosophy-label-float{position:absolute;right:-2rem;top:40%;writing-mode:vertical-rl;font-family:var(--font-sans);font-size:.55rem;font-weight:300;letter-spacing:.4em;text-transform:uppercase;color:var(--brown);opacity:.6}
+    .philosophy-text{position:relative;z-index:1}
+    .philosophy-quote{font-family:var(--font-display);font-size:clamp(2rem,3.5vw,3.2rem);font-style:italic;color:var(--text);line-height:1.3;margin-bottom:2rem}
+    .philosophy-quote span{color:var(--brown-light)}
+    .philosophy-body{font-family:var(--font-sans);font-size:.75rem;font-weight:300;letter-spacing:.06em;line-height:2;color:var(--text-mid);margin-bottom:3rem;max-width:400px}
+    .philosophy-stats{display:flex;gap:3rem;padding-top:2rem;border-top:1px solid var(--border)}
+    .stat-num{font-family:var(--font-display);font-size:2.5rem;color:var(--brown);line-height:1}
+    .stat-label{font-family:var(--font-sans);font-size:.6rem;font-weight:300;letter-spacing:.25em;text-transform:uppercase;color:var(--text-soft);margin-top:.4rem}
+
+    /* ── MATERIALS ── */
+    .materials{background:var(--bg-deep);padding:8rem 5rem}
+    .materials-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;margin-top:4rem}
+    .material-card{position:relative;overflow:hidden;cursor:pointer}
+    .material-swatch{height:280px;position:relative;overflow:hidden;transition:transform .4s}
+    .material-card:hover .material-swatch{transform:scale(1.03)}
+    .material-swatch::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 50%,rgba(26,18,16,.6) 100%)}
+    .mat-silk{background:linear-gradient(135deg,#e8d8c0 0%,#f0e4cc 30%,#d8c8a8 60%,#ecccc0 100%);background-size:200% 200%;animation:silkShimmer 4s ease infinite}
+    @keyframes silkShimmer{0%{background-position:0% 0%}50%{background-position:100% 100%}100%{background-position:0% 0%}}
+    .mat-linen{background-color:#d0c0a8;background-image:repeating-linear-gradient(0deg,rgba(160,140,118,.5),rgba(160,140,118,.5) 1px,transparent 1px,transparent 4px),repeating-linear-gradient(90deg,rgba(160,140,118,.3),rgba(160,140,118,.3) 1px,transparent 1px,transparent 4px)}
+    .mat-velvet{background:radial-gradient(ellipse at 30% 30%,#7a5545 0%,#4a2e20 50%,#2e1a10 100%);position:relative}
+    .mat-velvet::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(120deg,rgba(255,255,255,.04) 0px,rgba(255,255,255,.04) 1px,transparent 1px,transparent 3px)}
+    .mat-cashmere{background:linear-gradient(160deg,#c8b090 0%,#a89070 50%,#d4b890 100%)}
+    .material-info{padding:1.2rem 0}
+    .material-name{font-family:var(--font-display);font-size:1.2rem;color:var(--text);margin-bottom:.3rem}
+    .material-desc{font-family:var(--font-sans);font-size:.6rem;font-weight:300;letter-spacing:.15em;color:var(--text-soft)}
+    .material-tag{display:inline-block;font-family:var(--font-sans);font-size:.5rem;font-weight:300;letter-spacing:.3em;text-transform:uppercase;color:var(--brown);border:1px solid rgba(92,61,46,.3);padding:.2rem .6rem;margin-top:.5rem}
+
+    /* ── FEATURED ── */
+    .featured{padding:0;background:var(--bg-alt);display:grid;grid-template-columns:1fr 1fr;min-height:85vh}
+    .featured-visual{position:relative;overflow:hidden}
+    .featured-bg{position:absolute;inset:0;background:linear-gradient(135deg,#d8ccbc 0%,#c8bca8 100%)}
+    .featured-bg-texture{position:absolute;inset:0;opacity:.06;background-image:radial-gradient(circle,rgba(92,61,46,.8) 1px,transparent 1px);background-size:30px 30px}
+    .featured-number{position:absolute;font-family:var(--font-serif);font-size:20rem;font-weight:300;color:rgba(92,61,46,.06);top:50%;left:50%;transform:translate(-50%,-50%)}
+    .featured-label-v{position:absolute;top:3rem;left:3rem;font-family:var(--font-serif);font-size:.7rem;font-style:italic;letter-spacing:.3em;color:rgba(92,61,46,.5)}
+    .featured-garment{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+    .featured-3d-container{width:80%;height:80%;position:relative}
+    .featured-content{padding:6rem;display:flex;flex-direction:column;justify-content:center;position:relative;background:var(--surface)}
+    .featured-content::before{content:'';position:absolute;left:0;top:10%;bottom:10%;width:1px;background:linear-gradient(to bottom,transparent,rgba(92,61,46,.25),transparent)}
+    .featured-season{font-family:var(--font-sans);font-size:.55rem;font-weight:300;letter-spacing:.5em;text-transform:uppercase;color:var(--brown);margin-bottom:1.5rem}
+    .featured-title{font-family:var(--font-display);font-size:clamp(2.5rem,4vw,4rem);color:var(--text);line-height:1.1;margin-bottom:1.5rem}
+    .featured-title em{font-style:italic;color:var(--brown-light)}
+    .featured-desc{font-family:var(--font-sans);font-size:.72rem;font-weight:300;letter-spacing:.06em;line-height:2;color:var(--text-mid);max-width:380px;margin-bottom:3rem}
+    .featured-details{display:flex;flex-direction:column;gap:.8rem;margin-bottom:3rem}
+    .detail-row{display:flex;justify-content:space-between;padding-bottom:.8rem;border-bottom:1px solid var(--border);font-family:var(--font-sans);font-size:.65rem;font-weight:300;letter-spacing:.12em}
+    .detail-key{color:var(--text-soft)}
+    .detail-val{color:var(--text)}
+    .featured-price-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem}
+    .featured-price{font-family:var(--font-display);font-size:2rem;color:var(--brown)}
+    .featured-price-label{font-family:var(--font-sans);font-size:.55rem;font-weight:300;letter-spacing:.2em;color:var(--text-soft)}
+
+    /* ── LOOKBOOK ── */
+    .lookbook{padding:8rem 5rem;background:var(--bg)}
+    .lookbook-strip{display:flex;gap:2px;margin-top:4rem;overflow:hidden}
+    .look-frame{flex:1;position:relative;overflow:hidden;cursor:pointer;transition:flex .6s cubic-bezier(.16,1,.3,1)}
+    .look-frame:hover{flex:2}
+    .look-inner{padding-bottom:160%;position:relative;overflow:hidden}
+    .look-bg{position:absolute;inset:0;transition:transform .6s}
+    .look-frame:hover .look-bg{transform:scale(1.05)}
+    .look-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(26,18,16,.88) 0%,transparent 50%);z-index:1;opacity:0;transition:opacity .4s}
+    .look-frame:hover .look-overlay{opacity:1}
+    .look-info{position:absolute;bottom:0;left:0;right:0;z-index:2;padding:1.5rem;transform:translateY(20px);opacity:0;transition:all .4s ease .1s}
+    .look-frame:hover .look-info{transform:translateY(0);opacity:1}
+    .look-num{font-family:var(--font-serif);font-size:.7rem;font-style:italic;color:var(--beige);margin-bottom:.3rem}
+    .look-name{font-family:var(--font-display);font-size:1rem;color:#f5efe6}
+    .look-a{background:linear-gradient(160deg,#ddd4c4 0%,#ccc4b4 100%)}
+    .look-b{background:linear-gradient(160deg,#4a2e20 0%,#6b4030 100%)}
+    .look-c{background:linear-gradient(160deg,#d0c8b8 0%,#c4bcac 100%)}
+    .look-d{background:linear-gradient(160deg,#d8d0c4 0%,#ccc4b8 100%)}
+    .look-e{background:linear-gradient(160deg,#2e1a10 0%,#4a2e20 100%)}
+
+    /* ── CART PAGE ── */
+    .cart-page{padding:8rem 5rem;min-height:100vh;background:var(--bg)}
+    .cart-header{margin-bottom:4rem;padding-bottom:2rem;border-bottom:1px solid var(--border)}
+    .cart-header h1{font-family:var(--font-display);font-size:clamp(2.5rem,5vw,4rem);color:var(--text);margin-bottom:.5rem}
+    .cart-header p{font-family:var(--font-sans);font-size:.7rem;font-weight:300;letter-spacing:.15em;color:var(--text-soft)}
+    .cart-layout{display:grid;grid-template-columns:1fr 380px;gap:4rem;align-items:start}
+    .cart-items{display:flex;flex-direction:column;gap:0}
+    .cart-item{display:grid;grid-template-columns:120px 1fr auto;gap:2rem;align-items:center;padding:2rem 0;border-bottom:1px solid var(--border-light);animation:fadeUp .4s ease}
+    .cart-item-img{width:120px;height:150px;overflow:hidden;position:relative;flex-shrink:0}
+    .cart-item-img-bg{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+    .cart-item-info{flex:1}
+    .cart-item-cat{font-family:var(--font-sans);font-size:.5rem;font-weight:300;letter-spacing:.35em;text-transform:uppercase;color:var(--brown);margin-bottom:.4rem}
+    .cart-item-name{font-family:var(--font-display);font-size:1.4rem;color:var(--text);margin-bottom:.4rem}
+    .cart-item-meta{font-family:var(--font-sans);font-size:.62rem;font-weight:300;letter-spacing:.1em;color:var(--text-soft);margin-bottom:1rem}
+    .cart-item-qty{display:flex;align-items:center;gap:0}
+    .qty-btn{width:32px;height:32px;background:none;border:1px solid var(--border);cursor:pointer;font-size:1rem;color:var(--text-mid);display:flex;align-items:center;justify-content:center;transition:all .2s}
+    .qty-btn:hover{border-color:var(--brown);color:var(--brown)}
+    .qty-val{width:40px;height:32px;display:flex;align-items:center;justify-content:center;font-family:var(--font-sans);font-size:.75rem;font-weight:300;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+    .cart-item-price-col{text-align:right}
+    .cart-item-price{font-family:var(--font-display);font-size:1.3rem;color:var(--text);margin-bottom:.5rem}
+    .cart-item-remove{font-family:var(--font-sans);font-size:.55rem;font-weight:300;letter-spacing:.2em;text-transform:uppercase;color:var(--text-soft);background:none;border:none;cursor:pointer;transition:color .2s}
+    .cart-item-remove:hover{color:var(--brown)}
+    .cart-empty{text-align:center;padding:6rem 0}
+    .cart-empty-title{font-family:var(--font-display);font-size:2.5rem;color:var(--text);margin-bottom:1rem}
+    .cart-empty-sub{font-family:var(--font-sans);font-size:.75rem;font-weight:300;letter-spacing:.1em;color:var(--text-soft);margin-bottom:2.5rem}
+
+    /* ── ORDER SUMMARY ── */
+    .order-summary{background:var(--surface);padding:2.5rem;border:1px solid var(--border);position:sticky;top:8rem}
+    .order-summary h2{font-family:var(--font-display);font-size:1.6rem;color:var(--text);margin-bottom:2rem;padding-bottom:1rem;border-bottom:1px solid var(--border)}
+    .order-row{display:flex;justify-content:space-between;font-family:var(--font-sans);font-size:.68rem;font-weight:300;letter-spacing:.1em;margin-bottom:1rem}
+    .order-row-label{color:var(--text-mid)}
+    .order-row-val{color:var(--text)}
+    .order-divider{height:1px;background:var(--border);margin:1.5rem 0}
+    .order-total{display:flex;justify-content:space-between;margin-bottom:2rem}
+    .order-total-label{font-family:var(--font-sans);font-size:.75rem;font-weight:300;letter-spacing:.2em;text-transform:uppercase;color:var(--text)}
+    .order-total-val{font-family:var(--font-display);font-size:1.6rem;color:var(--brown)}
+    .promo-form{display:flex;margin-bottom:1.5rem}
+    .promo-input{flex:1;background:none;border:1px solid var(--border);border-right:none;padding:.7rem 1rem;font-family:var(--font-sans);font-size:.62rem;font-weight:300;color:var(--text);outline:none}
+    .promo-input::placeholder{color:var(--text-soft)}
+    .promo-btn{background:var(--bg-deep);border:1px solid var(--border);padding:.7rem 1rem;font-family:var(--font-sans);font-size:.55rem;font-weight:300;letter-spacing:.15em;text-transform:uppercase;color:var(--text-mid);cursor:pointer;white-space:nowrap;transition:all .2s}
+    .promo-btn:hover{background:var(--brown);color:var(--bg);border-color:var(--brown)}
+    .checkout-btn{width:100%;font-family:var(--font-sans);font-size:.65rem;font-weight:300;letter-spacing:.3em;text-transform:uppercase;background:var(--brown);color:var(--bg);padding:1.2rem;border:none;cursor:pointer;transition:background .3s;margin-bottom:1rem}
+    .checkout-btn:hover{background:var(--brown-light)}
+    .secure-note{font-family:var(--font-sans);font-size:.55rem;font-weight:300;letter-spacing:.1em;color:var(--text-soft);text-align:center}
+
+    /* ── CHECKOUT PAGE ── */
+    .checkout-page{padding:8rem 5rem;min-height:100vh;background:var(--bg-alt)}
+    .checkout-header{margin-bottom:4rem;padding-bottom:2rem;border-bottom:1px solid var(--border)}
+    .checkout-header h1{font-family:var(--font-display);font-size:clamp(2.5rem,5vw,4rem);color:var(--text);margin-bottom:.5rem}
+    .checkout-steps{display:flex;gap:2rem;margin-top:1.5rem}
+    .checkout-step{font-family:var(--font-sans);font-size:.6rem;font-weight:300;letter-spacing:.2em;text-transform:uppercase;color:var(--text-soft);display:flex;align-items:center;gap:.6rem}
+    .checkout-step.active{color:var(--brown)}
+    .checkout-step-num{width:22px;height:22px;border-radius:50%;border:1px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:.55rem}
+    .checkout-step.active .checkout-step-num{background:var(--brown);border-color:var(--brown);color:var(--bg)}
+    .checkout-step-sep{width:40px;height:1px;background:var(--border)}
+    .checkout-layout{display:grid;grid-template-columns:1fr 360px;gap:4rem;align-items:start}
+    .checkout-form-section{background:var(--surface);padding:2.5rem;border:1px solid var(--border);margin-bottom:1.5rem}
+    .checkout-form-section h3{font-family:var(--font-display);font-size:1.4rem;color:var(--text);margin-bottom:2rem}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+    .form-row.full{grid-template-columns:1fr}
+    .form-group{display:flex;flex-direction:column;gap:.4rem}
+    .form-label{font-family:var(--font-sans);font-size:.55rem;font-weight:300;letter-spacing:.2em;text-transform:uppercase;color:var(--text-soft)}
+    .form-input{background:none;border:1px solid var(--border);padding:.8rem 1rem;font-family:var(--font-sans);font-size:.72rem;font-weight:300;color:var(--text);outline:none;transition:border-color .2s}
+    .form-input:focus{border-color:var(--brown)}
+    .form-input::placeholder{color:var(--text-soft)}
+    .form-select{background:none;border:1px solid var(--border);padding:.8rem 1rem;font-family:var(--font-sans);font-size:.72rem;font-weight:300;color:var(--text);outline:none;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236b5548'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1rem center}
+    .payment-methods{display:flex;flex-direction:column;gap:.8rem}
+    .payment-method{display:flex;align-items:center;gap:1rem;padding:1rem;border:1px solid var(--border);cursor:pointer;transition:border-color .2s}
+    .payment-method.active{border-color:var(--brown)}
+    .payment-method input[type=radio]{accent-color:var(--brown)}
+    .payment-method-label{font-family:var(--font-sans);font-size:.68rem;font-weight:300;letter-spacing:.1em;color:var(--text)}
+    .payment-method-icons{margin-left:auto;font-family:var(--font-sans);font-size:.55rem;color:var(--text-soft)}
+    .card-fields{margin-top:1.5rem;display:flex;flex-direction:column;gap:1rem}
+
+    /* ── ORDER CONFIRMED ── */
+    .confirmed-page{padding:8rem 5rem;min-height:100vh;background:var(--bg);display:flex;align-items:center;justify-content:center}
+    .confirmed-box{max-width:560px;text-align:center}
+    .confirmed-icon{width:64px;height:64px;border-radius:50%;background:var(--bg-deep);display:flex;align-items:center;justify-content:center;margin:0 auto 2rem;font-size:1.5rem}
+    .confirmed-title{font-family:var(--font-display);font-size:3rem;color:var(--text);margin-bottom:1rem}
+    .confirmed-sub{font-family:var(--font-sans);font-size:.75rem;font-weight:300;letter-spacing:.1em;line-height:1.8;color:var(--text-mid);margin-bottom:3rem}
+    .confirmed-order-num{font-family:var(--font-serif);font-size:1rem;font-style:italic;color:var(--brown);margin-bottom:3rem}
+
+    /* ── FOOTER ── */
+    footer{background:var(--text);border-top:1px solid rgba(245,239,230,.08);padding:5rem}
+    .footer-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:4rem;margin-bottom:4rem}
+    .footer-brand{font-family:var(--font-serif);font-size:2.5rem;font-weight:300;letter-spacing:.4em;color:var(--bg);margin-bottom:1rem}
+    .footer-brand span{color:var(--brown-muted)}
+    .footer-tagline{font-family:var(--font-serif);font-size:.85rem;font-style:italic;color:rgba(245,239,230,.45);margin-bottom:2rem}
+    .newsletter-form{display:flex}
+    .newsletter-input{flex:1;background:rgba(245,239,230,.06);border:1px solid rgba(245,239,230,.15);border-right:none;padding:.8rem 1rem;font-family:var(--font-sans);font-size:.65rem;font-weight:300;color:var(--bg);outline:none}
+    .newsletter-input::placeholder{color:rgba(245,239,230,.35)}
+    .newsletter-btn{background:var(--brown);border:none;padding:.8rem 1.2rem;font-family:var(--font-sans);font-size:.6rem;font-weight:300;letter-spacing:.2em;text-transform:uppercase;color:var(--bg);cursor:pointer;transition:background .3s}
+    .newsletter-btn:hover{background:var(--brown-light)}
+    .footer-col-title{font-family:var(--font-sans);font-size:.6rem;font-weight:300;letter-spacing:.4em;text-transform:uppercase;color:var(--brown-muted);margin-bottom:1.5rem}
+    .footer-links{list-style:none;display:flex;flex-direction:column;gap:.8rem}
+    .footer-links a{font-family:var(--font-sans);font-size:.7rem;font-weight:300;letter-spacing:.1em;color:rgba(245,239,230,.45);text-decoration:none;transition:color .3s}
+    .footer-links a:hover{color:var(--bg)}
+    .footer-bottom{display:flex;justify-content:space-between;align-items:center;padding-top:2rem;border-top:1px solid rgba(245,239,230,.08)}
+    .footer-copy{font-family:var(--font-sans);font-size:.55rem;font-weight:300;letter-spacing:.2em;color:rgba(245,239,230,.25)}
+    .footer-socials{display:flex;gap:1.5rem}
+    .footer-social{font-family:var(--font-sans);font-size:.55rem;font-weight:300;letter-spacing:.2em;text-transform:uppercase;color:rgba(245,239,230,.4);text-decoration:none;transition:color .3s}
+    .footer-social:hover{color:var(--brown-muted)}
+
+    /* ── REVEAL ── */
+    .reveal{opacity:0;transform:translateY(30px);transition:opacity .8s ease,transform .8s ease}
+    .reveal.visible{opacity:1;transform:translateY(0)}
+    .reveal-delay-1{transition-delay:.1s}
+    .reveal-delay-2{transition-delay:.2s}
+    .toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(60px);background:var(--text);color:var(--bg);font-family:var(--font-sans);font-size:.62rem;font-weight:300;letter-spacing:.15em;padding:.8rem 2rem;z-index:9999;transition:transform .4s cubic-bezier(.16,1,.3,1);pointer-events:none}
+    .toast.show{transform:translateX(-50%) translateY(0)}
+
+    /* ── AUTH MODAL ── */
+    .auth-overlay{position:fixed;inset:0;background:rgba(42,31,24,.75);backdrop-filter:blur(12px);z-index:800;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:all .4s}
+    .auth-overlay.open{opacity:1;visibility:visible}
+    .auth-box{background:var(--surface);width:92vw;max-width:460px;padding:4rem;position:relative;transform:translateY(24px);transition:transform .4s cubic-bezier(.16,1,.3,1)}
+    .auth-overlay.open .auth-box{transform:translateY(0)}
+    .auth-close{position:absolute;top:1.5rem;right:1.5rem;background:none;border:none;font-family:var(--font-sans);font-size:.6rem;font-weight:300;letter-spacing:.2em;text-transform:uppercase;color:var(--text-soft);cursor:pointer;transition:color .2s}
+    .auth-close:hover{color:var(--brown)}
+    .auth-logo{font-family:var(--font-serif);font-size:1.4rem;font-weight:300;letter-spacing:.45em;color:var(--text);margin-bottom:.5rem}
+    .auth-logo span{color:var(--brown)}
+    .auth-subtitle{font-family:var(--font-sans);font-size:.6rem;font-weight:300;letter-spacing:.25em;text-transform:uppercase;color:var(--text-soft);margin-bottom:3rem}
+    .auth-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:2.5rem}
+    .auth-tab{font-family:var(--font-sans);font-size:.65rem;font-weight:300;letter-spacing:.25em;text-transform:uppercase;color:var(--text-soft);padding-bottom:1rem;margin-right:2.5rem;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .3s,border-color .3s}
+    .auth-tab.active{color:var(--brown);border-bottom-color:var(--brown)}
+    .auth-field{margin-bottom:1.5rem}
+    .auth-label{font-family:var(--font-sans);font-size:.55rem;font-weight:300;letter-spacing:.25em;text-transform:uppercase;color:var(--text-soft);display:block;margin-bottom:.6rem}
+    .auth-input{width:100%;background:none;border:1px solid var(--border);padding:.9rem 1rem;font-family:var(--font-sans);font-size:.75rem;font-weight:300;color:var(--text);outline:none;transition:border-color .2s}
+    .auth-input:focus{border-color:var(--brown)}
+    .auth-input::placeholder{color:var(--text-soft)}
+    .auth-btn{width:100%;font-family:var(--font-sans);font-size:.65rem;font-weight:300;letter-spacing:.35em;text-transform:uppercase;background:var(--brown);color:var(--bg);padding:1.1rem;border:none;cursor:pointer;transition:background .3s;margin-top:.5rem}
+    .auth-btn:hover{background:var(--brown-light)}
+    .auth-btn:disabled{opacity:.5;cursor:not-allowed}
+    .auth-error{font-family:var(--font-sans);font-size:.6rem;font-weight:300;letter-spacing:.1em;color:#b04a4a;margin-top:.5rem;min-height:1rem}
+    .auth-divider{display:flex;align-items:center;gap:1rem;margin:1.5rem 0}
+    .auth-divider-line{flex:1;height:1px;background:var(--border)}
+    .auth-divider span{font-family:var(--font-sans);font-size:.55rem;font-weight:300;letter-spacing:.2em;text-transform:uppercase;color:var(--text-soft)}
+
+    /* ── SEARCH OVERLAY ── */
+    .search-overlay{position:fixed;inset:0;background:rgba(245,239,230,.97);backdrop-filter:blur(4px);z-index:700;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:15vh;opacity:0;visibility:hidden;transition:all .4s}
+    .search-overlay.open{opacity:1;visibility:visible}
+    .search-close-row{position:absolute;top:2rem;right:4rem}
+    .search-close-btn{background:none;border:none;font-family:var(--font-sans);font-size:.6rem;font-weight:300;letter-spacing:.25em;text-transform:uppercase;color:var(--text-soft);cursor:pointer;transition:color .2s}
+    .search-close-btn:hover{color:var(--brown)}
+    .search-label{font-family:var(--font-sans);font-size:.6rem;font-weight:300;letter-spacing:.5em;text-transform:uppercase;color:var(--brown);margin-bottom:2rem}
+    .search-input-wrap{display:flex;align-items:center;border-bottom:1px solid var(--border);width:min(680px,90vw);padding-bottom:.8rem;margin-bottom:3rem}
+    .search-input-wrap svg{width:20px;height:20px;stroke:var(--text-soft);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;margin-right:1rem}
+    .search-input{flex:1;background:none;border:none;font-family:var(--font-display);font-size:clamp(1.5rem,4vw,2.5rem);font-weight:400;color:var(--text);outline:none}
+    .search-input::placeholder{color:rgba(42,31,24,.2)}
+    .search-results{width:min(680px,90vw)}
+    .search-result-label{font-family:var(--font-sans);font-size:.55rem;font-weight:300;letter-spacing:.4em;text-transform:uppercase;color:var(--text-soft);margin-bottom:1.2rem}
+    .search-result-item{display:flex;align-items:center;gap:1.5rem;padding:1rem 0;border-bottom:1px solid var(--border-light);cursor:pointer;transition:opacity .2s}
+    .search-result-item:hover{opacity:.7}
+    .search-result-swatch{width:48px;height:60px;flex-shrink:0}
+    .search-result-info{flex:1}
+    .search-result-cat{font-family:var(--font-sans);font-size:.5rem;font-weight:300;letter-spacing:.3em;text-transform:uppercase;color:var(--brown);margin-bottom:.2rem}
+    .search-result-name{font-family:var(--font-display);font-size:1.1rem;color:var(--text)}
+    .search-result-price{font-family:var(--font-display);font-size:.9rem;color:var(--text-mid);margin-left:auto}
+    .search-no-results{font-family:var(--font-serif);font-style:italic;font-size:1.1rem;color:var(--text-soft);text-align:center;padding:2rem 0}
+
+    /* ── NAV USER ICON ── */
+    .nav-user-avatar{width:28px;height:28px;border-radius:50%;background:var(--brown);display:flex;align-items:center;justify-content:center;font-family:var(--font-serif);font-size:.7rem;font-weight:300;color:var(--bg);cursor:pointer;transition:opacity .2s;flex-shrink:0}
+    .nav-user-avatar:hover{opacity:.8}
+
+    /* ── ACCOUNT / ORDERS PAGE ── */
+    .account-page{padding:8rem 5rem;min-height:100vh;background:var(--bg)}
+    .account-header{margin-bottom:4rem;padding-bottom:2rem;border-bottom:1px solid var(--border);display:flex;align-items:flex-end;justify-content:space-between}
+    .account-header h1{font-family:var(--font-display);font-size:clamp(2.5rem,5vw,4rem);color:var(--text);margin-bottom:.3rem}
+    .account-header p{font-family:var(--font-sans);font-size:.7rem;font-weight:300;letter-spacing:.15em;color:var(--text-soft)}
+    .account-logout{font-family:var(--font-sans);font-size:.6rem;font-weight:300;letter-spacing:.25em;text-transform:uppercase;color:var(--text-soft);background:none;border:1px solid var(--border);padding:.6rem 1.4rem;cursor:pointer;transition:all .2s}
+    .account-logout:hover{border-color:var(--brown);color:var(--brown)}
+    .account-tabs{display:flex;gap:3rem;border-bottom:1px solid var(--border);margin-bottom:3rem}
+    .account-tab{font-family:var(--font-sans);font-size:.65rem;font-weight:300;letter-spacing:.25em;text-transform:uppercase;color:var(--text-soft);padding-bottom:1.2rem;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .3s,border-color .3s}
+    .account-tab.active{color:var(--brown);border-bottom-color:var(--brown)}
+    .orders-list{display:flex;flex-direction:column;gap:1.5rem}
+    .order-card{background:var(--surface);border:1px solid var(--border);padding:2.5rem;transition:border-color .3s}
+    .order-card:hover{border-color:var(--brown-muted)}
+    .order-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border-light)}
+    .order-card-num{font-family:var(--font-serif);font-size:1.1rem;font-style:italic;color:var(--brown)}
+    .order-card-date{font-family:var(--font-sans);font-size:.6rem;font-weight:300;letter-spacing:.15em;color:var(--text-soft)}
+    .order-card-status{font-family:var(--font-sans);font-size:.55rem;font-weight:300;letter-spacing:.25em;text-transform:uppercase;padding:.35rem .8rem;border-radius:2px}
+    .status-processing{background:rgba(200,168,130,.15);color:var(--beige);border:1px solid rgba(200,168,130,.3)}
+    .status-shipped{background:rgba(74,124,89,.1);color:#4a7c59;border:1px solid rgba(74,124,89,.2)}
+    .status-delivered{background:rgba(92,61,46,.08);color:var(--brown);border:1px solid rgba(92,61,46,.15)}
+    .order-card-items{display:flex;flex-direction:column;gap:.8rem;margin-bottom:1.5rem}
+    .order-card-item{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-sans);font-size:.68rem;font-weight:300;letter-spacing:.08em;color:var(--text-mid)}
+    .order-card-item span:last-child{color:var(--text);font-family:var(--font-display);font-size:.85rem}
+    .order-card-footer{display:flex;justify-content:space-between;align-items:center;padding-top:1.5rem;border-top:1px solid var(--border-light)}
+    .order-card-total-label{font-family:var(--font-sans);font-size:.6rem;font-weight:300;letter-spacing:.2em;text-transform:uppercase;color:var(--text-soft)}
+    .order-card-total{font-family:var(--font-display);font-size:1.4rem;color:var(--brown)}
+    .order-track-btn{font-family:var(--font-sans);font-size:.58rem;font-weight:300;letter-spacing:.2em;text-transform:uppercase;color:var(--text-mid);background:none;border:1px solid var(--border);padding:.5rem 1.2rem;cursor:pointer;transition:all .2s}
+    .order-track-btn:hover{border-color:var(--brown);color:var(--brown)}
+    .orders-empty{text-align:center;padding:6rem 0}
+    .orders-empty-title{font-family:var(--font-display);font-size:2.5rem;color:var(--text);margin-bottom:1rem}
+    .orders-empty-sub{font-family:var(--font-sans);font-size:.72rem;font-weight:300;letter-spacing:.1em;color:var(--text-soft);margin-bottom:2.5rem}
+    .profile-section{background:var(--surface);border:1px solid var(--border);padding:2.5rem;margin-bottom:1.5rem}
+    .profile-section h3{font-family:var(--font-display);font-size:1.4rem;color:var(--text);margin-bottom:2rem}
+
+    /* ── TRACKING MODAL ── */
+    .track-overlay{position:fixed;inset:0;background:rgba(42,31,24,.7);backdrop-filter:blur(8px);z-index:600;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:all .4s}
+    .track-overlay.open{opacity:1;visibility:visible}
+    .track-box{background:var(--surface);width:92vw;max-width:520px;padding:4rem;position:relative;transform:translateY(20px);transition:transform .4s cubic-bezier(.16,1,.3,1)}
+    .track-overlay.open .track-box{transform:translateY(0)}
+    .track-close{position:absolute;top:1.5rem;right:1.5rem;background:none;border:none;font-family:var(--font-sans);font-size:.6rem;font-weight:300;letter-spacing:.2em;text-transform:uppercase;color:var(--text-soft);cursor:pointer;transition:color .2s}
+    .track-close:hover{color:var(--brown)}
+    .track-order-num{font-family:var(--font-serif);font-size:1.1rem;font-style:italic;color:var(--brown);margin-bottom:.5rem}
+    .track-title{font-family:var(--font-display);font-size:2rem;color:var(--text);margin-bottom:2.5rem}
+    .track-steps{display:flex;flex-direction:column;gap:0;position:relative}
+    .track-steps::before{content:'';position:absolute;left:10px;top:12px;bottom:12px;width:1px;background:var(--border)}
+    .track-step{display:flex;align-items:flex-start;gap:1.5rem;padding:.8rem 0;position:relative}
+    .track-dot{width:21px;height:21px;border-radius:50%;border:1px solid var(--border);background:var(--bg);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.5rem;z-index:1;transition:background .3s,border-color .3s}
+    .track-dot.done{background:var(--brown);border-color:var(--brown);color:var(--bg)}
+    .track-dot.active{background:var(--bg);border-color:var(--brown);box-shadow:0 0 0 3px rgba(92,61,46,.12)}
+    .track-step-info{}
+    .track-step-name{font-family:var(--font-sans);font-size:.65rem;font-weight:300;letter-spacing:.2em;text-transform:uppercase;color:var(--text);margin-bottom:.2rem}
+    .track-step-date{font-family:var(--font-sans);font-size:.58rem;font-weight:300;letter-spacing:.1em;color:var(--text-soft)}
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef,useCallback,useMemo}=React;
+
+/* ═══════════════════════════════════════════
+   BACKEND — localStorage-based services
+═══════════════════════════════════════════ */
+
+const DB = {
+  /* ── helpers ── */
+  get:(k)=>{ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):null; }catch(e){return null;} },
+  set:(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} },
+  del:(k)=>{ try{ localStorage.removeItem(k); }catch(e){} },
+
+  /* ── auth ── */
+  hashPw(pw){ let h=0; for(let i=0;i<pw.length;i++){h=((h<<5)-h)+pw.charCodeAt(i);h|=0;} return h.toString(36); },
+
+  register(email,pw,name){
+    const users=this.get('vg_users')||{};
+    const key=email.toLowerCase().trim();
+    if(users[key]) return {ok:false,err:'An account with this email already exists.'};
+    users[key]={email:key,name:name.trim(),pw:this.hashPw(pw),createdAt:Date.now()};
+    this.set('vg_users',users);
+    const session={email:key,name:users[key].name,token:Date.now().toString(36)};
+    this.set('vg_session',session);
+    return {ok:true,user:session};
+  },
+
+  login(email,pw){
+    const users=this.get('vg_users')||{};
+    const key=email.toLowerCase().trim();
+    const u=users[key];
+    if(!u||u.pw!==this.hashPw(pw)) return {ok:false,err:'Incorrect email or password.'};
+    const session={email:key,name:u.name,token:Date.now().toString(36)};
+    this.set('vg_session',session);
+    return {ok:true,user:session};
+  },
+
+  logout(){ this.del('vg_session'); },
+  getSession(){ return this.get('vg_session'); },
+
+  /* ── cart ── */
+  loadCart(email){ return this.get(`vg_cart_${email}`)||[]; },
+  saveCart(email,cart){ this.set(`vg_cart_${email}`,cart); },
+  saveGuestCart(cart){ this.set('vg_cart_guest',cart); },
+  loadGuestCart(){ return this.get('vg_cart_guest')||[]; },
+
+  /* ── orders ── */
+  saveOrder(email,order){
+    const orders=this.get(`vg_orders_${email}`)||[];
+    orders.unshift(order);
+    this.set(`vg_orders_${email}`,orders);
+  },
+  getOrders(email){ return this.get(`vg_orders_${email}`)||[]; },
+
+  /* ── merge guest cart on login ── */
+  mergeGuestCart(email){
+    const guest=this.loadGuestCart();
+    if(!guest.length) return this.loadCart(email);
+    const user=this.loadCart(email);
+    const merged=[...user];
+    guest.forEach(gi=>{
+      const ex=merged.find(i=>i.id===gi.id&&i.selectedSize===gi.selectedSize&&i.selectedColor===gi.selectedColor);
+      if(ex) ex.qty+=gi.qty;
+      else merged.push(gi);
+    });
+    this.del('vg_cart_guest');
+    this.saveCart(email,merged);
+    return merged;
+  },
+};
+
+/* ─── PRODUCT CATALOGUE ─── */
+const PRODUCTS=[
+  {id:1,fabric:'fabric-1',category:'Evening Wear',name:'Celestial Gown',price:4200,delay:.1,desc:'Bias-cut in four-ply silk crepe from Mantero, this gown follows the body\'s natural architecture with effortless precision.',material:'100% Silk Crepe, Como',technique:'Bias Cut, Hand-Finished',origin:'Atelier Paris',care:'Dry Clean Only',sizes:['XS','S','M','L'],colors:['#c8b090','#5c3d2e','#2a1a14','#e8ddd2'],shape:'gown'},
+  {id:2,fabric:'fabric-2',category:'Tailoring',name:'Eclipse Blazer',price:1890,delay:.2,desc:'A structured single-button blazer in heritage wool. Sharp lapels meet a relaxed silhouette — authority worn lightly.',material:'100% Virgin Wool',technique:'Canvas Construction',origin:'Savile Row Inspired',care:'Dry Clean Only',sizes:['XS','S','M','L','XL'],colors:['#4a2e20','#2a1a14','#c8b090'],shape:'blazer'},
+  {id:3,fabric:'fabric-3',category:'Ready to Wear',name:'Atelier Coat',price:2450,delay:.3,desc:'Oversized in Italian cashmere-wool blend. The dropped shoulders and clean finish make it a lifelong investment.',material:'70% Cashmere, 30% Wool',technique:'Overlock Seams',origin:'Florence, Italy',care:'Dry Clean Only',sizes:['S','M','L','XL'],colors:['#c8c0b0','#d8d0c0','#a89080'],shape:'coat'},
+  {id:4,fabric:'fabric-4',category:'Accessories',name:'Solstice Scarf',price:380,delay:.2,desc:'Woven from hand-dyed cashmere on traditional looms in Kashmir. Each piece is unique.',material:'100% Cashmere',technique:'Hand-Loomed',origin:'Kashmir Valley',care:'Hand Wash Cold',sizes:['One Size'],colors:['#d8cec0','#c8b090','#5c3d2e'],shape:'scarf'},
+  {id:5,fabric:'fabric-5',category:'Evening Wear',name:'Onyx Sheath',price:3100,delay:.4,desc:'Column silhouette in matte crépe. A single seam runs the length of the back — the only decoration necessary.',material:'100% Silk Crépe',technique:'Column Cut',origin:'Atelier Paris',care:'Dry Clean Only',sizes:['XS','S','M','L'],colors:['#2a1a14','#5c3d2e','#c8b090'],shape:'sheath'},
+];
+
+/* ─── 3D GARMENT PREVIEW ─── */
+function GarmentPreview({shape,color,interactive=true}){
+  const mountRef=useRef(null);
+  useEffect(()=>{
+    if(!mountRef.current||typeof THREE==='undefined')return;
+    const el=mountRef.current;
+    const w=el.clientWidth||400,h=el.clientHeight||500;
+    const scene=new THREE.Scene();
+    const camera=new THREE.PerspectiveCamera(45,w/h,.1,100);
+    camera.position.set(0,0,3.5);
+    const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+    renderer.setSize(w,h);renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));renderer.setClearColor(0x000000,0);
+    el.appendChild(renderer.domElement);
+    const amb=new THREE.AmbientLight(0xf5efe6,.8);scene.add(amb);
+    const dir=new THREE.DirectionalLight(0xfff5e8,1.2);dir.position.set(2,3,2);scene.add(dir);
+    const fill=new THREE.DirectionalLight(0xe8d0b8,.4);fill.position.set(-2,-1,-2);scene.add(fill);
+    const rim=new THREE.DirectionalLight(0xfff0e0,.3);rim.position.set(0,2,-3);scene.add(rim);
+    const hex=parseInt(color.replace('#',''),16);
+    const mat=new THREE.MeshPhongMaterial({color:hex,shininess:30,specular:0x8a6a50});
+    let mesh;
+    if(shape==='gown'||shape==='sheath'){
+      const pts=[];for(let i=0;i<=20;i++){const t=i/20,y=t*3-1.5,r=shape==='gown'?(.18+t*.55):(0.18+t*.18);pts.push(new THREE.Vector2(r,y));}
+      mesh=new THREE.Mesh(new THREE.LatheGeometry(pts,32),mat);
+    } else if(shape==='blazer'){mesh=new THREE.Mesh(new THREE.CylinderGeometry(.22,.26,1.4,16,1,false,.1,Math.PI*1.8),mat);}
+    else if(shape==='coat'){mesh=new THREE.Mesh(new THREE.CylinderGeometry(.26,.35,1.8,16,1,false,.05,Math.PI*1.9),mat);}
+    else{mesh=new THREE.Mesh(new THREE.TorusGeometry(.3,.08,8,24),mat);}
+    scene.add(mesh);
+    const lineMat=new THREE.LineBasicMaterial({color:0x000000,transparent:true,opacity:.06});
+    for(let i=0;i<6;i++){const pts2=[],angle=(i/6)*Math.PI*2;for(let j=0;j<20;j++){const t=j/19,y=t*3-1.5,r=(shape==='gown')?(.18+t*.55):(0.2+t*.2);pts2.push(new THREE.Vector3(Math.cos(angle)*r,y,Math.sin(angle)*r));}scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts2),lineMat));}
+    let mouseX=0,mouseY=0,isDragging=false,prevX=0,autoRot=true;
+    const onDown=e=>{isDragging=true;autoRot=false;prevX=e.clientX||e.touches?.[0]?.clientX||0};
+    const onUp=()=>{isDragging=false;setTimeout(()=>autoRot=true,2000)};
+    const onMove=e=>{if(!isDragging)return;const cx=e.clientX||e.touches?.[0]?.clientX||0;mesh.rotation.y+=(cx-prevX)*.01;prevX=cx;};
+    if(interactive){el.addEventListener('mousedown',onDown);window.addEventListener('mouseup',onUp);el.addEventListener('mousemove',onMove);el.addEventListener('touchstart',onDown,{passive:true});window.addEventListener('touchend',onUp);el.addEventListener('touchmove',onMove,{passive:true});}
+    let frame;
+    const animate=()=>{frame=requestAnimationFrame(animate);if(autoRot)mesh.rotation.y+=.005;mesh.rotation.x=Math.sin(Date.now()*.0003)*.05;renderer.render(scene,camera);};
+    animate();
+    const onResize=()=>{const nw=el.clientWidth,nh=el.clientHeight;camera.aspect=nw/nh;camera.updateProjectionMatrix();renderer.setSize(nw,nh);};
+    window.addEventListener('resize',onResize);
+    return()=>{cancelAnimationFrame(frame);renderer.dispose();if(el.contains(renderer.domElement))el.removeChild(renderer.domElement);if(interactive){el.removeEventListener('mousedown',onDown);window.removeEventListener('mouseup',onUp);el.removeEventListener('mousemove',onMove);el.removeEventListener('touchstart',onDown);window.removeEventListener('touchend',onUp);el.removeEventListener('touchmove',onMove);}window.removeEventListener('resize',onResize);};
+  },[shape,color]);
+  return <div ref={mountRef} style={{width:'100%',height:'100%'}}/>;
+}
+
+/* ─── LOADER ─── */
+function Loader({onDone}){
+  const[hidden,setHidden]=useState(false);
+  useEffect(()=>{const t=setTimeout(()=>{setHidden(true);setTimeout(onDone,800)},2200);return()=>clearTimeout(t)},[]);
+  return(
+    <div className={`loader${hidden?' hidden':''}`}>
+      <div style={{position:'relative',textAlign:'center'}}>
+        <div className="loader-text">{'VIRGO'.split('').map((c,i)=><span key={i} style={{animationDelay:`${i*.08}s`}}>{c}</span>)}</div>
+        <div className="loader-sub">Luxury Atelier</div>
+        <div className="loader-line"/>
+      </div>
+    </div>
+  );
+}
+
+/* ─── AUTH MODAL ─── */
+function AuthModal({open,onClose,onAuth}){
+  const[tab,setTab]=useState('login');
+  const[email,setEmail]=useState('');
+  const[pw,setPw]=useState('');
+  const[name,setName]=useState('');
+  const[err,setErr]=useState('');
+  const[loading,setLoading]=useState(false);
+
+  useEffect(()=>{if(open){setErr('');setEmail('');setPw('');setName('');}}, [open]);
+
+  const submit=()=>{
+    setErr('');
+    if(!email.trim()||!pw.trim()){setErr('Please fill in all fields.');return;}
+    if(tab==='register'&&!name.trim()){setErr('Please enter your name.');return;}
+    if(pw.length<6){setErr('Password must be at least 6 characters.');return;}
+    setLoading(true);
+    setTimeout(()=>{
+      const res=tab==='login'?DB.login(email,pw):DB.register(email,pw,name);
+      setLoading(false);
+      if(!res.ok){setErr(res.err);return;}
+      onAuth(res.user);
+      onClose();
+    },400);
+  };
+
+  return(
+    <div className={`auth-overlay${open?' open':''}`} onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div className="auth-box">
+        <button className="auth-close" onClick={onClose}>✕ Close</button>
+        <div className="auth-logo">VIRG<span>O</span></div>
+        <div className="auth-subtitle">Member access</div>
+        <div className="auth-tabs">
+          {['login','register'].map(t=>(
+            <div key={t} className={`auth-tab${tab===t?' active':''}`} onClick={()=>{setTab(t);setErr('');}}>{t==='login'?'Sign In':'Create Account'}</div>
+          ))}
+        </div>
+        {tab==='register'&&(
+          <div className="auth-field">
+            <label className="auth-label">Full Name</label>
+            <input className="auth-input" placeholder="Your name" value={name} onChange={e=>setName(e.target.value)} onKeyDown={e=>e.key==='Enter'&&submit()}/>
+          </div>
+        )}
+        <div className="auth-field">
+          <label className="auth-label">Email</label>
+          <input className="auth-input" type="email" placeholder="your@email.com" value={email} onChange={e=>setEmail(e.target.value)} onKeyDown={e=>e.key==='Enter'&&submit()}/>
+        </div>
+        <div className="auth-field">
+          <label className="auth-label">Password</label>
+          <input className="auth-input" type="password" placeholder={tab==='register'?'Min. 6 characters':'••••••••'} value={pw} onChange={e=>setPw(e.target.value)} onKeyDown={e=>e.key==='Enter'&&submit()}/>
+        </div>
+        <div className="auth-error">{err}</div>
+        <button className="auth-btn" onClick={submit} disabled={loading}>{loading?'…':tab==='login'?'Sign In':'Create Account'}</button>
+      </div>
+    </div>
+  );
+}
+
+/* ─── SEARCH OVERLAY ─── */
+function SearchOverlay({open,onClose,onOpenProduct}){
+  const[query,setQuery]=useState('');
+  const inputRef=useRef(null);
+
+  useEffect(()=>{
+    if(open){setQuery('');setTimeout(()=>inputRef.current?.focus(),100);}
+  },[open]);
+
+  useEffect(()=>{
+    const fn=e=>{if(e.key==='Escape')onClose();};
+    window.addEventListener('keydown',fn);return()=>window.removeEventListener('keydown',fn);
+  },[onClose]);
+
+  const results=useMemo(()=>{
+    const q=query.toLowerCase().trim();
+    if(!q)return[];
+    return PRODUCTS.filter(p=>
+      p.name.toLowerCase().includes(q)||
+      p.category.toLowerCase().includes(q)||
+      p.material.toLowerCase().includes(q)||
+      p.desc.toLowerCase().includes(q)
+    );
+  },[query]);
+
+  return(
+    <div className={`search-overlay${open?' open':''}`}>
+      <div className="search-close-row">
+        <button className="search-close-btn" onClick={onClose}>✕ Close</button>
+      </div>
+      <div className="search-label">Search the Collection</div>
+      <div className="search-input-wrap">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="22" y2="22"/></svg>
+        <input ref={inputRef} className="search-input" placeholder="Gown, silk, tailoring…" value={query} onChange={e=>setQuery(e.target.value)}/>
+      </div>
+      {query.trim()&&(
+        <div className="search-results">
+          {results.length>0?(
+            <>
+              <div className="search-result-label">{results.length} result{results.length!==1?'s':''}</div>
+              {results.map(p=>(
+                <div key={p.id} className="search-result-item" onClick={()=>{onOpenProduct(p);onClose();}}>
+                  <div className={`search-result-swatch ${p.fabric}`} style={{borderRadius:2}}/>
+                  <div className="search-result-info">
+                    <div className="search-result-cat">{p.category}</div>
+                    <div className="search-result-name">{p.name}</div>
+                  </div>
+                  <div className="search-result-price">${p.price.toLocaleString()}</div>
+                </div>
+              ))}
+            </>
+          ):(
+            <div className="search-no-results">No pieces found for "{query}"</div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ─── NAV ─── */
+function Nav({page,setPage,cartCount,user,onAuthOpen,onSearchOpen}){
+  const[scrolled,setScrolled]=useState(false);
+  useEffect(()=>{const fn=()=>setScrolled(window.scrollY>60);window.addEventListener('scroll',fn);return()=>window.removeEventListener('scroll',fn)},[]);
+  const initials=user?user.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase():'';
+  return(
+    <nav className={scrolled?'scrolled':''}>
+      <a onClick={()=>setPage('home')} className="nav-logo" style={{cursor:'pointer'}}>VIRG<span>O</span></a>
+      <ul className="nav-links">
+        {['Collection','Lookbook','Materials','Atelier','Journal'].map(l=>(
+          <li key={l}><a onClick={()=>setPage('home')}>{l}</a></li>
+        ))}
+      </ul>
+      <div className="nav-right">
+        <span className="nav-icon" title="Search" onClick={onSearchOpen}>
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="22" y2="22"/></svg>
+        </span>
+        <span className="nav-icon" onClick={()=>setPage('cart')} title="Bag">
+          <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          {cartCount>0&&<span className="cart-badge">{cartCount}</span>}
+        </span>
+        {user?(
+          <div className="nav-user-avatar" onClick={()=>setPage('account')} title={user.name}>{initials}</div>
+        ):(
+          <span className="nav-icon" title="Account" onClick={onAuthOpen}>
+            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </span>
+        )}
+      </div>
+    </nav>
+  );
+}
+
+/* ─── HERO CANVAS ─── */
+function HeroCanvas(){
+  const ref=useRef(null);
+  useEffect(()=>{
+    const c=ref.current,ctx=c.getContext('2d');
+    c.width=c.offsetWidth;c.height=c.offsetHeight;
+    const pts=Array.from({length:50},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.2+.2,vx:(Math.random()-.5)*.15,vy:(Math.random()-.5)*.15,o:Math.random()*.2+.04}));
+    let f;
+    const draw=()=>{ctx.clearRect(0,0,c.width,c.height);pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=c.width;if(p.x>c.width)p.x=0;if(p.y<0)p.y=c.height;if(p.y>c.height)p.y=0;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(92,61,46,${p.o})`;ctx.fill()});pts.forEach((p,i)=>pts.slice(i+1).forEach(p2=>{const dx=p.x-p2.x,dy=p.y-p2.y,d=Math.sqrt(dx*dx+dy*dy);if(d<120){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p2.x,p2.y);ctx.strokeStyle=`rgba(92,61,46,${.02*(1-d/120)})`;ctx.lineWidth=.5;ctx.stroke()}}));f=requestAnimationFrame(draw);};
+    draw();
+    const rs=()=>{c.width=c.offsetWidth;c.height=c.offsetHeight};
+    window.addEventListener('resize',rs);
+    return()=>{cancelAnimationFrame(f);window.removeEventListener('resize',rs)};
+  },[]);
+  return <canvas ref={ref} className="hero-canvas" style={{width:'100%',height:'100%'}}/>;
+}
+
+/* ─── 3D MODAL ─── */
+function ProductModal({product,onClose,onAddToCart}){
+  const[size,setSize]=useState(product.sizes[0]);
+  const[colorIdx,setColorIdx]=useState(0);
+  const[added,setAdded]=useState(false);
+  const add=()=>{onAddToCart({...product,selectedSize:size,selectedColor:product.colors[colorIdx],qty:1});setAdded(true);setTimeout(()=>setAdded(false),2000);};
+  return(
+    <div className="modal-overlay open" onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div className="modal-box">
+        <button className="modal-close" onClick={onClose}>✕ Close</button>
+        <div className="modal-3d"><GarmentPreview shape={product.shape} color={product.colors[colorIdx]} interactive={true}/><div className="modal-3d-label">Drag to rotate · 3D Preview</div></div>
+        <div className="modal-info">
+          <div className="modal-category">{product.category}</div>
+          <div className="modal-name">{product.name}</div>
+          <div className="modal-price">${product.price.toLocaleString()}</div>
+          <div className="modal-desc">{product.desc}</div>
+          <div className="modal-options">
+            <div className="modal-opt-label">Size</div>
+            <div className="size-grid">{product.sizes.map(s=><button key={s} className={`size-btn${size===s?' active':''}`} onClick={()=>setSize(s)}>{s}</button>)}</div>
+            <div className="modal-opt-label">Colour</div>
+            <div className="color-grid">{product.colors.map((c,i)=><div key={i} className={`color-swatch${colorIdx===i?' active':''}`} style={{background:c}} onClick={()=>setColorIdx(i)}/>)}</div>
+          </div>
+          <div className="modal-details">
+            {[['Material',product.material],['Technique',product.technique],['Origin',product.origin],['Care',product.care]].map(([k,v])=>(
+              <div key={k} className="modal-detail-row"><span className="modal-detail-key">{k}</span><span className="modal-detail-val">{v}</span></div>
+            ))}
+          </div>
+          <div className="modal-actions">
+            <button className="btn-add-cart" onClick={add}>Add to Bag</button>
+            <button className="btn-wishlist">♡</button>
+          </div>
+          <div className={`add-success${added?' show':''}`}>Added to your bag ✓</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── COLLECTION ITEM ─── */
+function CollectionItem({product,onOpen}){
+  return(
+    <div className="collection-item reveal" style={{transitionDelay:`${product.delay}s`}} onClick={()=>onOpen(product)}>
+      <div className="item-visual">
+        <div className={`item-bg ${product.fabric}`}><div className="fabric-texture"/><div className="cloth-fold"/><div style={{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',opacity:.5,pointerEvents:'none'}}><GarmentPreview shape={product.shape} color={product.colors[0]} interactive={false}/></div></div>
+        <div className="item-overlay"/>
+        <div className="item-3d-badge">3D Preview</div>
+        <div className="item-add" onClick={e=>{e.stopPropagation();onOpen(product)}}>+</div>
+        <div className="item-info"><div className="item-category">{product.category}</div><div className="item-name">{product.name}</div><div className="item-price">${product.price.toLocaleString()}</div></div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── TOAST ─── */
+function Toast({msg,show}){return <div className={`toast${show?' show':''}`}>{msg}</div>;}
+
+/* ─── TRACKING MODAL ─── */
+function TrackingModal({order,onClose}){
+  if(!order)return null;
+  const steps=[
+    {name:'Order Placed',date:new Date(order.placedAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})},
+    {name:'Processing',date:new Date(order.placedAt+86400000).toLocaleDateString('en-GB',{day:'numeric',month:'short'})},
+    {name:'Dispatched',date:order.status==='delivered'||order.status==='shipped'?new Date(order.placedAt+259200000).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):null},
+    {name:'Out for Delivery',date:order.status==='delivered'?new Date(order.placedAt+432000000).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):null},
+    {name:'Delivered',date:order.status==='delivered'?new Date(order.placedAt+518400000).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):null},
+  ];
+  const doneIdx=order.status==='delivered'?4:order.status==='shipped'?2:1;
+  return(
+    <div className="track-overlay open" onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div className="track-box">
+        <button className="track-close" onClick={onClose}>✕ Close</button>
+        <div className="track-order-num">{order.num}</div>
+        <div className="track-title">Order Tracking</div>
+        <div className="track-steps">
+          {steps.map((s,i)=>(
+            <div key={i} className="track-step">
+              <div className={`track-dot${i<=doneIdx?' done':i===doneIdx+1?' active':''}`}>{i<=doneIdx?'✓':''}</div>
+              <div className="track-step-info">
+                <div className="track-step-name" style={{color:i<=doneIdx?'var(--text)':'var(--text-soft)'}}>{s.name}</div>
+                {s.date&&<div className="track-step-date">{s.date}</div>}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── ACCOUNT PAGE ─── */
+function AccountPage({user,onLogout,setPage}){
+  const[tab,setTab]=useState('orders');
+  const[orders,setOrders]=useState([]);
+  const[trackOrder,setTrackOrder]=useState(null);
+
+  useEffect(()=>{ setOrders(DB.getOrders(user.email)); },[user]);
+
+  const statusLabel=(s)=>{
+    if(s==='processing')return <span className="order-card-status status-processing">Processing</span>;
+    if(s==='shipped')return <span className="order-card-status status-shipped">Shipped</span>;
+    return <span className="order-card-status status-delivered">Delivered</span>;
+  };
+
+  return(
+    <div className="account-page">
+      {trackOrder&&<TrackingModal order={trackOrder} onClose={()=>setTrackOrder(null)}/>}
+      <div className="account-header">
+        <div>
+          <h1>My Account</h1>
+          <p>Welcome back, {user.name.split(' ')[0]}</p>
+        </div>
+        <button className="account-logout" onClick={onLogout}>Sign Out</button>
+      </div>
+      <div className="account-tabs">
+        {['orders','profile'].map(t=>(
+          <div key={t} className={`account-tab${tab===t?' active':''}`} onClick={()=>setTab(t)}>
+            {t==='orders'?'Order History':'Profile'}
+          </div>
+        ))}
+      </div>
+
+      {tab==='orders'&&(
+        orders.length===0?(
+          <div className="orders-empty">
+            <div className="orders-empty-title">No orders yet</div>
+            <div className="orders-empty-sub">Your purchase history will appear here once you place an order.</div>
+            <button className="btn-primary" onClick={()=>setPage('home')}>Explore Collection</button>
+          </div>
+        ):(
+          <div className="orders-list">
+            {orders.map((o,i)=>(
+              <div key={i} className="order-card">
+                <div className="order-card-header">
+                  <div>
+                    <div className="order-card-num">{o.num}</div>
+                    <div className="order-card-date">{new Date(o.placedAt).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</div>
+                  </div>
+                  {statusLabel(o.status)}
+                </div>
+                <div className="order-card-items">
+                  {o.items.map((item,j)=>(
+                    <div key={j} className="order-card-item">
+                      <span>{item.name} × {item.qty} <span style={{opacity:.6,fontSize:'.58rem'}}>({item.selectedSize})</span></span>
+                      <span>${(item.price*item.qty).toLocaleString()}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="order-card-footer">
+                  <div>
+                    <div className="order-card-total-label">Order Total</div>
+                    <div className="order-card-total">${o.total.toLocaleString()}</div>
+                  </div>
+                  <button className="order-track-btn" onClick={()=>setTrackOrder(o)}>Track Order</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )
+      )}
+
+      {tab==='profile'&&(
+        <div>
+          <div className="profile-section">
+            <h3>Personal Details</h3>
+            <div className="form-row">
+              <div className="form-group"><label className="form-label">Full Name</label><input className="form-input" defaultValue={user.name} readOnly/></div>
+              <div className="form-group"><label className="form-label">Email</label><input className="form-input" defaultValue={user.email} readOnly/></div>
+            </div>
+          </div>
+          <div className="profile-section">
+            <h3>Member Since</h3>
+            <p style={{fontFamily:'var(--font-sans)',fontSize:'.72rem',fontWeight:300,color:'var(--text-mid)',letterSpacing:'.08em'}}>Virgo Atelier member</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ─── CART PAGE ─── */
+function CartPage({cart,setCart,setPage,user}){
+  const update=(id,size,color,delta)=>setCart(c=>c.map(i=>i.id===id&&i.selectedSize===size&&i.selectedColor===color?{...i,qty:Math.max(1,i.qty+delta)}:i));
+  const remove=(id,size,color)=>setCart(c=>c.filter(i=>!(i.id===id&&i.selectedSize===size&&i.selectedColor===color)));
+  const subtotal=cart.reduce((a,i)=>a+i.price*i.qty,0);
+  const shipping=subtotal>2000?0:35;
+  const tax=Math.round(subtotal*.08);
+  const total=subtotal+shipping+tax;
+  return(
+    <div className="cart-page">
+      <div className="cart-header"><h1>Your Bag</h1><p>{cart.length} item{cart.length!==1?'s':''} selected</p></div>
+      {cart.length===0?(
+        <div className="cart-empty">
+          <div className="cart-empty-title">Your bag is empty</div>
+          <div className="cart-empty-sub">Discover pieces crafted for those who wear silence like silk.</div>
+          <button className="btn-primary" onClick={()=>setPage('home')}>Explore Collection</button>
+        </div>
+      ):(
+        <div className="cart-layout">
+          <div className="cart-items">
+            {cart.map((item,i)=>(
+              <div key={i} className="cart-item">
+                <div className="cart-item-img"><div className={`cart-item-img-bg ${item.fabric}`} style={{height:'100%'}}><div style={{width:'100%',height:'100%',position:'relative'}}><GarmentPreview shape={item.shape} color={item.selectedColor} interactive={false}/></div></div></div>
+                <div className="cart-item-info">
+                  <div className="cart-item-cat">{item.category}</div>
+                  <div className="cart-item-name">{item.name}</div>
+                  <div className="cart-item-meta">Size: {item.selectedSize} · Colour: <span style={{display:'inline-block',width:10,height:10,borderRadius:'50%',background:item.selectedColor,verticalAlign:'middle',marginLeft:4}}/></div>
+                  <div className="cart-item-qty">
+                    <button className="qty-btn" onClick={()=>update(item.id,item.selectedSize,item.selectedColor,-1)}>−</button>
+                    <div className="qty-val">{item.qty}</div>
+                    <button className="qty-btn" onClick={()=>update(item.id,item.selectedSize,item.selectedColor,1)}>+</button>
+                  </div>
+                </div>
+                <div className="cart-item-price-col">
+                  <div className="cart-item-price">${(item.price*item.qty).toLocaleString()}</div>
+                  <button className="cart-item-remove" onClick={()=>remove(item.id,item.selectedSize,item.selectedColor)}>Remove</button>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div>
+            <div className="order-summary">
+              <h2>Order Summary</h2>
+              {cart.map((item,i)=><div key={i} className="order-row"><span className="order-row-label">{item.name} × {item.qty}</span><span className="order-row-val">${(item.price*item.qty).toLocaleString()}</span></div>)}
+              <div className="order-divider"/>
+              <div className="order-row"><span className="order-row-label">Subtotal</span><span className="order-row-val">${subtotal.toLocaleString()}</span></div>
+              <div className="order-row"><span className="order-row-label">Shipping</span><span className="order-row-val">{shipping===0?'Complimentary':'$'+shipping}</span></div>
+              <div className="order-row"><span className="order-row-label">Tax</span><span className="order-row-val">${tax.toLocaleString()}</span></div>
+              <div className="order-divider"/>
+              <div className="order-total"><span className="order-total-label">Total</span><span className="order-total-val">${total.toLocaleString()}</span></div>
+              <div className="promo-form"><input className="promo-input" placeholder="Promo code"/><button className="promo-btn">Apply</button></div>
+              <button className="checkout-btn" onClick={()=>setPage('checkout')}>Proceed to Checkout</button>
+              <div className="secure-note">🔒 Secure & Encrypted Checkout</div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ─── CHECKOUT PAGE ─── */
+function CheckoutPage({cart,setCart,setPage,user}){
+  const[step,setStep]=useState(1);
+  const[payMethod,setPayMethod]=useState('card');
+  const subtotal=cart.reduce((a,i)=>a+i.price*i.qty,0);
+  const shipping=subtotal>2000?0:35;
+  const tax=Math.round(subtotal*.08);
+  const total=subtotal+shipping+tax;
+
+  const place=()=>{
+    const order={
+      num:'VRG-'+Math.floor(100000+Math.random()*900000),
+      items:[...cart],
+      total,
+      placedAt:Date.now(),
+      status:'processing',
+    };
+    if(user) DB.saveOrder(user.email,order);
+    setCart([]);
+    setPage('confirmed');
+  };
+
+  return(
+    <div className="checkout-page">
+      <div className="checkout-header">
+        <h1>Checkout</h1>
+        <div className="checkout-steps">
+          {[['1','Shipping'],['2','Payment'],['3','Review']].map(([n,label],i)=>(
+            <React.Fragment key={n}>
+              {i>0&&<div className="checkout-step-sep"/>}
+              <div className={`checkout-step${step>=parseInt(n)?' active':''}`}><div className="checkout-step-num">{n}</div>{label}</div>
+            </React.Fragment>
+          ))}
+        </div>
+      </div>
+      <div className="checkout-layout">
+        <div>
+          {step===1&&(
+            <>
+              <div className="checkout-form-section">
+                <h3>Contact Information</h3>
+                <div className="form-row full"><div className="form-group"><label className="form-label">Email</label><input className="form-input" placeholder="your@email.com" type="email" defaultValue={user?.email||''}/></div></div>
+                <div className="form-row"><div className="form-group"><label className="form-label">First Name</label><input className="form-input" placeholder="First name"/></div><div className="form-group"><label className="form-label">Last Name</label><input className="form-input" placeholder="Last name"/></div></div>
+              </div>
+              <div className="checkout-form-section">
+                <h3>Shipping Address</h3>
+                <div className="form-row full"><div className="form-group"><label className="form-label">Address</label><input className="form-input" placeholder="Street address"/></div></div>
+                <div className="form-row"><div className="form-group"><label className="form-label">City</label><input className="form-input" placeholder="City"/></div><div className="form-group"><label className="form-label">Postal Code</label><input className="form-input" placeholder="Postal code"/></div></div>
+                <div className="form-row"><div className="form-group"><label className="form-label">Country</label><select className="form-input form-select"><option>United States</option><option>United Kingdom</option><option>France</option><option>Italy</option><option>India</option><option>UAE</option></select></div><div className="form-group"><label className="form-label">State</label><input className="form-input" placeholder="State / Province"/></div></div>
+              </div>
+              <button className="btn-primary" onClick={()=>setStep(2)}>Continue to Payment</button>
+            </>
+          )}
+          {step===2&&(
+            <>
+              <div className="checkout-form-section">
+                <h3>Payment Method</h3>
+                <div className="payment-methods">
+                  {[['card','Credit / Debit Card','Visa · Mastercard · Amex'],['paypal','PayPal','Pay with PayPal'],['wire','Bank Transfer','Wire transfer']].map(([id,label,icons])=>(
+                    <div key={id} className={`payment-method${payMethod===id?' active':''}`} onClick={()=>setPayMethod(id)}>
+                      <input type="radio" readOnly checked={payMethod===id} style={{accentColor:'var(--brown)'}}/>
+                      <span className="payment-method-label">{label}</span>
+                      <span className="payment-method-icons">{icons}</span>
+                    </div>
+                  ))}
+                </div>
+                {payMethod==='card'&&(
+                  <div className="card-fields">
+                    <div className="form-group"><label className="form-label">Card Number</label><input className="form-input" placeholder="0000 0000 0000 0000"/></div>
+                    <div className="form-row"><div className="form-group"><label className="form-label">Expiry</label><input className="form-input" placeholder="MM / YY"/></div><div className="form-group"><label className="form-label">CVV</label><input className="form-input" placeholder="•••"/></div></div>
+                    <div className="form-group"><label className="form-label">Name on Card</label><input className="form-input" placeholder="Full name"/></div>
+                  </div>
+                )}
+              </div>
+              <div style={{display:'flex',gap:'1rem'}}>
+                <button className="btn-ghost" onClick={()=>setStep(1)}>← Back</button>
+                <button className="btn-primary" onClick={()=>setStep(3)}>Review Order</button>
+              </div>
+            </>
+          )}
+          {step===3&&(
+            <>
+              <div className="checkout-form-section">
+                <h3>Review Your Order</h3>
+                {cart.map((item,i)=>(
+                  <div key={i} style={{display:'flex',justifyContent:'space-between',padding:'.8rem 0',borderBottom:'1px solid var(--border-light)',fontFamily:'var(--font-sans)',fontSize:'.68rem',fontWeight:300,letterSpacing:'.1em'}}>
+                    <span style={{color:'var(--text)'}}>{item.name} × {item.qty} <span style={{color:'var(--text-soft)',fontSize:'.6rem'}}>({item.selectedSize})</span></span>
+                    <span style={{color:'var(--brown)',fontFamily:'var(--font-display)',fontSize:'.9rem'}}>${(item.price*item.qty).toLocaleString()}</span>
+                  </div>
+                ))}
+                <div style={{display:'flex',justifyContent:'space-between',marginTop:'1.5rem',fontFamily:'var(--font-display)',fontSize:'1.3rem',color:'var(--text)'}}><span>Total Due</span><span style={{color:'var(--brown)'}}>${total.toLocaleString()}</span></div>
+              </div>
+              <div style={{display:'flex',gap:'1rem'}}>
+                <button className="btn-ghost" onClick={()=>setStep(2)}>← Back</button>
+                <button className="btn-primary" onClick={place}>Place Order</button>
+              </div>
+            </>
+          )}
+        </div>
+        <div>
+          <div className="order-summary">
+            <h2>Order Summary</h2>
+            {cart.map((item,i)=><div key={i} className="order-row"><span className="order-row-label">{item.name} × {item.qty}</span><span className="order-row-val">${(item.price*item.qty).toLocaleString()}</span></div>)}
+            <div className="order-divider"/>
+            <div className="order-row"><span className="order-row-label">Subtotal</span><span className="order-row-val">${subtotal.toLocaleString()}</span></div>
+            <div className="order-row"><span className="order-row-label">Shipping</span><span className="order-row-val">{shipping===0?'Complimentary':'$'+shipping}</span></div>
+            <div className="order-row"><span className="order-row-label">Tax</span><span className="order-row-val">${tax.toLocaleString()}</span></div>
+            <div className="order-divider"/>
+            <div className="order-total"><span className="order-total-label">Total</span><span className="order-total-val">${total.toLocaleString()}</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── CONFIRMED PAGE ─── */
+function ConfirmedPage({setPage}){
+  const orderNum='VRG-'+Math.floor(100000+Math.random()*900000);
+  return(
+    <div className="confirmed-page">
+      <div className="confirmed-box">
+        <div className="confirmed-icon">✓</div>
+        <div className="confirmed-title">Order Placed</div>
+        <div className="confirmed-order-num">Order {orderNum}</div>
+        <div className="confirmed-sub">Thank you for your order. A confirmation has been sent to your email. Your pieces will be carefully wrapped and dispatched within 3–5 business days.</div>
+        <div style={{display:'flex',gap:'1rem',justifyContent:'center'}}>
+          <button className="btn-primary" onClick={()=>setPage('account')}>View My Orders</button>
+          <button className="btn-ghost" onClick={()=>setPage('home')}>Continue Shopping</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── DRESS SVG FALLBACK ─── */
+function DressSVG(){
+  return(
+    <svg viewBox="0 0 200 320" fill="none" xmlns="http://www.w3.org/2000/svg" style={{width:'55%',opacity:.7,filter:'drop-shadow(0 0 30px rgba(92,61,46,.15))'}}>
+      <defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#7a5545" stopOpacity=".7"/><stop offset="50%" stopColor="#a07860" stopOpacity=".4"/><stop offset="100%" stopColor="#5c3d2e" stopOpacity=".6"/></linearGradient></defs>
+      <path d="M65,20 Q100,8 135,20 L150,75 Q125,68 100,70 Q75,68 50,75 Z" stroke="url(#dg)" strokeWidth="1" fill="rgba(92,61,46,.08)"/>
+      <path d="M50,75 Q40,140 20,220 Q30,240 100,250 Q170,240 180,220 Q160,140 150,75 Q125,82 100,80 Q75,82 50,75 Z" stroke="url(#dg)" strokeWidth="1" fill="rgba(92,61,46,.06)"/>
+      <path d="M20,220 Q30,270 60,310 L140,310 Q170,270 180,220" stroke="url(#dg)" strokeWidth=".8" fill="rgba(92,61,46,.04)"/>
+    </svg>
+  );
+}
+
+/* ═══════════════════════════════════════════
+   MAIN APP
+═══════════════════════════════════════════ */
+function App(){
+  const[loaded,setLoaded]=useState(false);
+  const[page,setPage]=useState('home');
+  const[cart,setCart]=useState([]);
+  const[modal,setModal]=useState(null);
+  const[toast,setToast]=useState({show:false,msg:''});
+  const[user,setUser]=useState(null);
+  const[authOpen,setAuthOpen]=useState(false);
+  const[searchOpen,setSearchOpen]=useState(false);
+
+  /* ── Boot: restore session & cart ── */
+  useEffect(()=>{
+    const session=DB.getSession();
+    if(session){
+      setUser(session);
+      setCart(DB.loadCart(session.email));
+    } else {
+      setCart(DB.loadGuestCart());
+    }
+  },[]);
+
+  /* ── Persist cart ── */
+  useEffect(()=>{
+    if(!loaded)return;
+    if(user) DB.saveCart(user.email,cart);
+    else DB.saveGuestCart(cart);
+  },[cart,user,loaded]);
+
+  const showToast=msg=>{setToast({show:true,msg});setTimeout(()=>setToast({show:false,msg:''}),2500)};
+
+  const addToCart=useCallback(item=>{
+    setCart(c=>{
+      const ex=c.find(i=>i.id===item.id&&i.selectedSize===item.selectedSize&&i.selectedColor===item.selectedColor);
+      if(ex)return c.map(i=>i.id===item.id&&i.selectedSize===item.selectedSize&&i.selectedColor===item.selectedColor?{...i,qty:i.qty+1}:i);
+      return[...c,{...item,qty:1}];
+    });
+    showToast(`${item.name} added to bag`);
+  },[]);
+
+  const handleAuth=(session)=>{
+    const merged=DB.mergeGuestCart(session.email);
+    setUser(session);
+    setCart(merged);
+    showToast(`Welcome back, ${session.name.split(' ')[0]}`);
+  };
+
+  const handleLogout=()=>{
+    DB.saveCart(user.email,cart);
+    DB.logout();
+    setUser(null);
+    setCart([]);
+    setPage('home');
+    showToast('Signed out');
+  };
+
+  useEffect(()=>{
+    if(!loaded)return;
+    const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')}),{threshold:.1});
+    document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+    return()=>obs.disconnect();
+  },[loaded,page]);
+
+  const cartCount=cart.reduce((a,i)=>a+i.qty,0);
+  const marqueeItems=['New Collection SS 2026','Handcrafted in Atelier','Limited Editions','Certified Sustainable Fabrics','Free Worldwide Shipping','Bespoke Tailoring Available'];
+  const looks=[{bg:'look-a',num:'01',name:'Dusk Reverie'},{bg:'look-b',num:'02',name:'Cognac Hour'},{bg:'look-c',num:'03',name:'Parchment Haze'},{bg:'look-d',num:'04',name:'Warm Archive'},{bg:'look-e',num:'05',name:'Dark Oak'}];
+
+  if(!loaded)return <Loader onDone={()=>setLoaded(true)}/>;
+
+  return(
+    <>
+      <Nav page={page} setPage={setPage} cartCount={cartCount} user={user} onAuthOpen={()=>setAuthOpen(true)} onSearchOpen={()=>setSearchOpen(true)}/>
+      <Toast msg={toast.msg} show={toast.show}/>
+      {modal&&<ProductModal product={modal} onClose={()=>setModal(null)} onAddToCart={item=>{addToCart(item);setModal(null)}}/>}
+      <AuthModal open={authOpen} onClose={()=>setAuthOpen(false)} onAuth={handleAuth}/>
+      <SearchOverlay open={searchOpen} onClose={()=>setSearchOpen(false)} onOpenProduct={(p)=>{setModal(p);setPage('home');}}/>
+
+      {/* ── HOME PAGE ── */}
+      <div className={`page${page==='home'?' active':''}`} id="home">
+        <section className="hero">
+          <div className="hero-bg"/><div className="hero-fabric"/>
+          <HeroCanvas/>
+          <div className="hero-image-frame">
+            <div className="hero-image-inner">
+              <div className="hero-placeholder">
+                <div className="hero-placeholder-text">SS 2026</div>
+                <div className="three-preview-hero"><GarmentPreview shape="gown" color="#c8a882" interactive={true}/></div>
+              </div>
+            </div>
+            <div className="hero-corner tl"/><div className="hero-corner tr"/>
+            <div className="hero-corner bl"/><div className="hero-corner br"/>
+            <div style={{position:'absolute',top:'-2rem',right:'-1rem',fontFamily:'var(--font-serif)',fontStyle:'italic',fontSize:'.7rem',color:'rgba(92,61,46,.5)',letterSpacing:'.3em'}}>New Season</div>
+          </div>
+          <div className="hero-content">
+            <div className="hero-label">Spring · Summer 2026 Collection</div>
+            <h1 className="hero-title">Dress<br/>the <em>Stars</em><br/>Within</h1>
+            <p className="hero-sub">Where celestial precision meets earthly desire. Each piece a study in restraint, crafted for those who wear silence like silk.</p>
+            <div className="hero-cta">
+              <button className="btn-primary" onClick={()=>document.getElementById('collection-section')?.scrollIntoView({behavior:'smooth'})}>Explore Collection</button>
+              <button className="btn-ghost">View Lookbook</button>
+            </div>
+          </div>
+          <div className="hero-scroll-indicator"><div className="scroll-line"/><span>Scroll</span></div>
+        </section>
+
+        <div className="marquee-section"><div className="marquee-track">{[...marqueeItems,...marqueeItems].map((item,i)=><div key={i} className="marquee-item">{item}</div>)}</div></div>
+
+        <section className="collection" id="collection-section">
+          <div className="section-header">
+            <div><div className="section-label reveal">SS 2026 · Debut Collection</div><h2 className="section-title reveal reveal-delay-1">The <em>Virgo</em><br/>Archetypes</h2></div>
+            <span className="section-link reveal">View All Pieces</span>
+          </div>
+          <div className="collection-grid">{PRODUCTS.map(p=><CollectionItem key={p.id} product={p} onOpen={setModal}/>)}</div>
+        </section>
+
+        <section className="philosophy">
+          <div className="philosophy-visual reveal">
+            <div className="philosophy-img-main">
+              <div style={{width:'100%',height:'100%',background:'linear-gradient(160deg,#ddd0bc 0%,#ccc0a8 100%)',position:'relative',overflow:'hidden'}}>
+                <div style={{position:'absolute',inset:0,backgroundImage:'repeating-linear-gradient(45deg,rgba(92,61,46,.03) 0px,rgba(92,61,46,.03) 1px,transparent 1px,transparent 8px)'}}/>
+                <div style={{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center'}}><div style={{width:'60%',height:'80%'}}><GarmentPreview shape="coat" color="#a89070" interactive={false}/></div></div>
+                <div style={{position:'absolute',bottom:'2rem',left:'2rem',fontFamily:'var(--font-serif)',fontStyle:'italic',fontSize:'.8rem',color:'rgba(92,61,46,.45)',letterSpacing:'.2em'}}>Craft & Precision</div>
+              </div>
+            </div>
+            <div className="philosophy-img-accent"><div style={{width:'100%',height:'100%',background:'linear-gradient(135deg,#ede0cc 0%,#e0d0b8 100%)',position:'relative'}}><div style={{position:'absolute',inset:0,backgroundImage:'radial-gradient(circle,rgba(92,61,46,.12) 1px,transparent 1px)',backgroundSize:'15px 15px',opacity:.5}}/></div></div>
+            <div className="philosophy-label-float">Maison Virgo · Est. 2024</div>
+          </div>
+          <div className="philosophy-text reveal reveal-delay-2">
+            <div className="section-label">Our Philosophy</div>
+            <div className="philosophy-quote">Clothing as <span>ceremony</span>. Craft as devotion.</div>
+            <p className="philosophy-body">We believe garments should carry intention. Each piece begins as a conversation between fabric and form, resolved only when both arrive at stillness. We work with artisans who still count by hand.</p>
+            <div className="philosophy-stats">
+              {[['12','Ateliers'],['100%','Natural Fibres'],['Est.','2024']].map(([n,l])=>(
+                <div key={l}><div className="stat-num">{n}</div><div className="stat-label">{l}</div></div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <div className="materials">
+          <div className="section-header">
+            <div><div className="section-label reveal">Material Stories</div><h2 className="section-title reveal reveal-delay-1">Fabric <em>First</em></h2></div>
+          </div>
+          <div className="materials-grid">
+            {[{name:'Silk Crépe',cls:'mat-silk',desc:'Sourced from Mantero, Como',tag:'Como, Italy'},{name:'Heritage Wool',cls:'mat-wool',desc:'Single-origin merino, Patagonia',tag:'Patagonia'},{name:'Velvet',cls:'mat-velvet',desc:'Silk-backed, Venetian tradition',tag:'Venice, Italy'},{name:'Cashmere',cls:'mat-cashmere',desc:'Hand-loomed in Kashmir valley',tag:'Kashmir'}].map(m=>(
+              <div key={m.name} className="material-card reveal">
+                <div className={`material-swatch ${m.cls}`}/>
+                <div className="material-info"><div className="material-name">{m.name}</div><div className="material-desc">{m.desc}</div><div className="material-tag">{m.tag}</div></div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <section className="featured">
+          <div className="featured-visual">
+            <div className="featured-bg"/><div className="featured-bg-texture"/>
+            <div className="featured-number">01</div>
+            <div className="featured-label-v">Virgo · SS 2026</div>
+            <div className="featured-garment"><div style={{width:'70%',height:'80%'}}><GarmentPreview shape="gown" color="#5c3d2e" interactive={true}/></div></div>
+          </div>
+          <div className="featured-content reveal">
+            <div className="featured-season">Featured Piece · SS 2026</div>
+            <h2 className="featured-title">The <em>Celestia</em><br/>Evening Gown</h2>
+            <p className="featured-desc">Draped in four-ply silk crepe from Mantero, this gown is bias-cut to follow the body's natural architecture. The elongated train whispers across stone floors with the weight of intention.</p>
+            <div className="featured-details">
+              {[['Material','100% Silk Crepe, Como'],['Technique','Bias Cut, Hand-Finished'],['Origin','Atelier Paris, France'],['Care','Dry Clean Only']].map(([k,v])=>(
+                <div key={k} className="detail-row"><span className="detail-key">{k}</span><span className="detail-val">{v}</span></div>
+              ))}
+            </div>
+            <div className="featured-price-row">
+              <div><div className="featured-price-label">Starting from</div><div className="featured-price">$4,200</div></div>
+              <div style={{fontFamily:'var(--font-sans)',fontSize:'.6rem',fontWeight:300,letterSpacing:'.15em',color:'var(--brown)',opacity:.7}}>Bespoke Available</div>
+            </div>
+            <div style={{display:'flex',gap:'1rem'}}>
+              <button className="btn-primary" onClick={()=>setModal(PRODUCTS[0])}>View Details</button>
+              <button className="btn-ghost" onClick={()=>addToCart({...PRODUCTS[0],selectedSize:'M',selectedColor:PRODUCTS[0].colors[0]})}>Quick Add</button>
+            </div>
+          </div>
+        </section>
+
+        <section className="lookbook">
+          <div className="section-header">
+            <div><div className="section-label reveal">Lookbook 2026</div><h2 className="section-title reveal reveal-delay-1">Wear the <em>Light</em></h2></div>
+            <span className="section-link reveal">Full Lookbook</span>
+          </div>
+          <div className="lookbook-strip">
+            {looks.map((look,i)=>(
+              <div key={i} className="look-frame">
+                <div className="look-inner">
+                  <div className={`look-bg ${look.bg}`}>
+                    <div style={{position:'absolute',inset:0,backgroundImage:'repeating-linear-gradient(135deg,transparent,transparent 10px,rgba(0,0,0,.02) 10px,rgba(0,0,0,.02) 11px)'}}/>
+                    <div style={{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',opacity:.3}}><span style={{fontFamily:'var(--font-serif)',fontSize:'3rem',fontStyle:'italic',color:'rgba(92,61,46,.6)'}}>{look.num}</span></div>
+                  </div>
+                  <div className="look-overlay"/>
+                  <div className="look-info"><div className="look-num">Look {look.num}</div><div className="look-name">{look.name}</div></div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <footer>
+          <div className="footer-top">
+            <div>
+              <div className="footer-brand">VIRG<span>O</span></div>
+              <div className="footer-tagline">Clothed in consequence.</div>
+              <div style={{marginBottom:'1rem',fontFamily:'var(--font-sans)',fontSize:'.6rem',fontWeight:300,letterSpacing:'.15em',color:'rgba(245,239,230,.35)'}}>Stay privy to new arrivals & exclusive access:</div>
+              <div className="newsletter-form"><input className="newsletter-input" placeholder="Your email address" type="email"/><button className="newsletter-btn">Join</button></div>
+            </div>
+            {[{title:'Collection',links:['SS 2026 Season','Evening Wear','Tailoring','Ready to Wear','Accessories']},{title:'Atelier',links:['Our Story','Craftsmanship','Materials','Bespoke Service','Sustainability']},{title:'Information',links:['Shipping & Returns','Size Guide','Care Instructions','Contact','Stockists']}].map(col=>(
+              <div key={col.title}><div className="footer-col-title">{col.title}</div><ul className="footer-links">{col.links.map(l=><li key={l}><a href="#">{l}</a></li>)}</ul></div>
+            ))}
+          </div>
+          <div className="footer-bottom">
+            <div className="footer-copy">© 2026 Maison Virgo. All rights reserved.</div>
+            <div className="footer-socials">{['Instagram','Pinterest','TikTok','Weibo'].map(s=><a key={s} href="#" className="footer-social">{s}</a>)}</div>
+          </div>
+        </footer>
+      </div>
+
+      {/* ── CART PAGE ── */}
+      <div className={`page${page==='cart'?' active':''}`}>
+        <CartPage cart={cart} setCart={setCart} setPage={setPage} user={user}/>
+      </div>
+
+      {/* ── CHECKOUT PAGE ── */}
+      <div className={`page${page==='checkout'?' active':''}`}>
+        <CheckoutPage cart={cart} setCart={setCart} setPage={setPage} user={user}/>
+      </div>
+
+      {/* ── CONFIRMED PAGE ── */}
+      <div className={`page${page==='confirmed'?' active':''}`}>
+        <ConfirmedPage setPage={setPage}/>
+      </div>
+
+      {/* ── ACCOUNT PAGE ── */}
+      <div className={`page${page==='account'?' active':''}`}>
+        {user?<AccountPage user={user} onLogout={handleLogout} setPage={setPage}/>:(
+          <div style={{display:'flex',alignItems:'center',justifyContent:'center',minHeight:'100vh',flexDirection:'column',gap:'1.5rem'}}>
+            <div style={{fontFamily:'var(--font-display)',fontSize:'2rem',color:'var(--text)'}}>Sign in to your account</div>
+            <button className="btn-primary" onClick={()=>setAuthOpen(true)}>Sign In</button>
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
